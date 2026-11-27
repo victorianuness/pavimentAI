@@ -97,16 +97,17 @@ def test_nivel_concentracao_usa_limites_documentados():
 # 3. Testes de Processamento de Imagem, EXIF, PNG Alpha e dHash (imagens.py)
 # =====================================================================
 def _gerar_bytes_imagem_xadrez(formato="JPEG", modo="RGB", tamanho=(400, 300)) -> bytes:
-    """Cria uma imagem com gradiente/xadrez para gerar um dHash válido."""
+    """Cria uma imagem de listras largas (claro/escuro) para gerar um dHash válido."""
     img = Image.new(modo, tamanho)
     pixels = img.load()
+    largura_listra = tamanho[0] / 9
     for x in range(tamanho[0]):
+        val = 40 if int(x / largura_listra) % 2 == 0 else 220
         for y in range(tamanho[1]):
-            val = (x * 7 + y * 13) % 256
             if modo == "RGBA":
                 pixels[x, y] = (val, val, val, 128)
             else:
-                pixels[x, y] = (val, (val + 80) % 256, (val + 160) % 256)
+                pixels[x, y] = (val, val, val)
     buf = io.BytesIO()
     img.save(buf, format=formato)
     return buf.getvalue()
