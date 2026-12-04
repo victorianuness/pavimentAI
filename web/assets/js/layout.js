@@ -9,9 +9,12 @@
 // =============================================================================
 
 function itensDoMenu(u) {
+  const emRascunho = location.pathname.includes('/rascunho_css/');
+  const inicio = emRascunho ? RAIZ + 'rascunho_css/index%20copy.html' : RAIZ + 'index.html';
+  const mapa = emRascunho ? RAIZ + 'rascunho_css/mapa.html' : RAIZ + 'index.html#mapa';
   const itens = [
-    { id: 'inicio', texto: 'Início', href: RAIZ + 'index.html' },
-    { id: 'mapa', texto: 'Mapa', href: RAIZ + 'index.html#mapa' },
+    { id: 'inicio', texto: 'Início', href: inicio },
+    { id: 'mapa', texto: 'Mapa', href: mapa },
   ];
   if (u) itens.push({ id: 'cidadao', texto: 'Meu espaço', href: RAIZ + 'cidadao/' });
   if (u && ['gestor', 'admin'].includes(u.papel)) itens.push({ id: 'gestao', texto: 'Gestão', href: RAIZ + 'gestao/' });
@@ -23,6 +26,9 @@ function renderCabecalho(u) {
   const alvo = document.getElementById('cabecalho');
   if (!alvo) return;
   const pagina = document.body.dataset.pagina;
+  const inicio = location.pathname.includes('/rascunho_css/')
+    ? RAIZ + 'rascunho_css/index%20copy.html'
+    : RAIZ + 'index.html';
   const links = itensDoMenu(u)
     .map((i) => `<a href="${i.href}" class="nav-link ${i.id === pagina ? 'ativo' : ''}">${i.texto}</a>`)
     .join('');
@@ -42,7 +48,7 @@ function renderCabecalho(u) {
   alvo.innerHTML = `
     <header class="sticky top-0 z-40 bg-white/85 backdrop-blur border-b border-line">
       <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        <a href="${RAIZ}index.html" class="flex items-center gap-2.5 shrink-0" aria-label="PavimentAI — início">
+        <a href="${inicio}" class="flex items-center gap-2.5 shrink-0" aria-label="PavimentAI — início">
           <span class="w-9 h-9 rounded-xl bg-brand-600 text-white grid place-items-center">${icone('logo', 'w-5 h-5')}</span>
           <span class="font-extrabold text-lg tracking-tight">Paviment<span class="text-brand-600">AI</span></span>
         </a>
