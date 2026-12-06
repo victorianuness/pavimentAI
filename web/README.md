@@ -69,6 +69,10 @@ Links entre páginas: use `RAIZ + 'admin/'`, nunca caminho fixo.
 
 Depois do login a pessoa vai para o painel do papel dela: `cidadao/`, `gestao/` ou `admin/`.
 
+## Usuários na administração
+
+Na seção `admin/#usuarios`, o administrador lista e filtra contas, seleciona um usuário para consultar seus dados e os buracos registrados, cadastra cidadãos, edita nome/telefone e desativa contas. O cadastro segue a confirmação de e-mail normal; desativar preserva ocorrências e histórico. O banco ainda não armazena fotos de perfil, então a interface mostra um avatar com a inicial do nome.
+
 ## Visual
 
 - **Cores:** `brand-50…900` (verde), `ink` (texto), `ink-soft` (secundário), `line` (bordas), `surface` (fundo suave). Evite `amber`, `purple` e `slate` soltos; para estados use os `.badge-*`.

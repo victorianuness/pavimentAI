@@ -90,9 +90,20 @@
       <!-- ============================ USUÁRIOS ============================ -->
       <section id="sec-usuarios" class="space-y-5" hidden>
         <header>
-          <h1 class="text-2xl font-extrabold tracking-tight">Usuários e papéis</h1>
-          <p class="text-sm text-ink-soft mt-0.5">Promova pessoas a gestor de um município ou a admin. Senhas nunca aparecem aqui.</p>
+          <h1 class="text-2xl font-extrabold tracking-tight">Cidadãos e usuários</h1>
+          <p class="text-sm text-ink-soft mt-0.5">Consulte contas, veja os buracos registrados por cada cidadão e gerencie os dados da conta.</p>
         </header>
+        <details class="card">
+          <summary class="p-4 font-bold cursor-pointer">Cadastrar cidadão</summary>
+          <form id="form-criar-cidadao" class="px-4 pb-4 grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div><label class="label" for="novo-nome">Nome</label><input id="novo-nome" class="input" minlength="2" maxlength="120" required /></div>
+            <div><label class="label" for="novo-email">E-mail</label><input id="novo-email" class="input" type="email" required /></div>
+            <div><label class="label" for="novo-telefone">Telefone</label><input id="novo-telefone" class="input" inputmode="tel" required /></div>
+            <div><label class="label" for="nova-senha">Senha inicial</label><input id="nova-senha" class="input" type="password" minlength="8" maxlength="128" required /></div>
+            <div class="flex items-end"><button class="btn btn-primary w-full" type="submit">Cadastrar</button></div>
+            <p class="sm:col-span-2 lg:col-span-5 text-xs text-ink-soft">O cidadão receberá um código para confirmar o e-mail e ativar a conta.</p>
+          </form>
+        </details>
         <div class="card p-4">
           <form id="form-usuarios" class="flex flex-wrap gap-3 items-end">
             <div class="flex-1 min-w-[12rem]"><label class="label" for="u-busca">Buscar</label>
@@ -107,15 +118,20 @@
             <button class="btn btn-primary" type="submit">Filtrar</button>
           </form>
         </div>
-        <div class="card">
-          <div id="lista-usuarios" class="divide-y divide-line"></div>
-          <div class="p-3 border-t border-line flex items-center justify-between text-sm text-ink-soft">
-            <span id="u-resumo"></span>
-            <div class="flex gap-2">
-              <button id="u-ant" class="btn btn-outline btn-sm">← Anterior</button>
-              <button id="u-prox" class="btn btn-outline btn-sm">Próxima →</button>
+        <div class="grid lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)] gap-5 items-start">
+          <div class="card min-w-0">
+            <div id="lista-usuarios" class="divide-y divide-line max-h-[70vh] overflow-y-auto"></div>
+            <div class="p-3 border-t border-line flex items-center justify-between text-sm text-ink-soft">
+              <span id="u-resumo"></span>
+              <div class="flex gap-2">
+                <button id="u-ant" class="btn btn-outline btn-sm">← Anterior</button>
+                <button id="u-prox" class="btn btn-outline btn-sm">Próxima →</button>
+              </div>
             </div>
           </div>
+          <aside id="detalhe-usuario" class="card p-5 min-h-64 lg:sticky lg:top-24" aria-live="polite">
+            <p class="text-sm text-ink-soft">Selecione uma conta para ver os detalhes.</p>
+          </aside>
         </div>
       </section>
 

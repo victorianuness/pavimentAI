@@ -103,12 +103,20 @@ def H(mundo, nome):
     return mundo["tokens"][nome]
 
 
-def _criar_ocorrencia(mundo, dono="ana", tipo="acessibilidade", categoria="piso_tatil") -> int:
+def _criar_ocorrencia(
+    mundo, dono="ana", tipo="acessibilidade", categoria="piso_tatil", descricao=None
+) -> int:
     """Registra uma ocorrência em Cidade Um, num ponto exclusivo, e devolve o id."""
     lat, lon = _proximo_ponto()
     r = mundo["client"].post(
         "/ocorrencias",
-        json={"tipo": tipo, "categoria": categoria, "latitude": lat, "longitude": lon},
+        json={
+            "tipo": tipo,
+            "categoria": categoria,
+            "descricao": descricao,
+            "latitude": lat,
+            "longitude": lon,
+        },
         headers=H(mundo, dono),
     )
     assert r.status_code == 201, r.text
@@ -468,3 +476,67 @@ def test_mudar_status_de_ocorrencia_inexistente_da_404(mundo):
     r = mundo["client"].post("/gestao/ocorrencias/99999999/status",
                              json={"status": "resolvida"}, headers=H(mundo, "gestor1"))
     assert r.status_code == 404
+
+
+def test_fila_de_gestao_inclui_autor_descricao_e_local(mundo):
+    id_oc = _criar_ocorrencia(mundo, descricao="Buraco perto da faixa de pedestres")
+    r = mundo["client"].get(
+        "/gestao/ocorrencias?status=todas",
+        headers=H(mundo, "gestor1"),
+    )
+    assert r.status_code == 200, r.text
+    ocorrencia = next(o for o in r.json()["itens"] if o["id_ocorrencia"] == id_oc)
+    assert ocorrencia["criador_nome"] == "ana"
+    assert ocorrencia["descricao"] == "Buraco perto da faixa de pedestres"
+    assert ocorrencia["latitude"] != 0
+    assert ocorrencia["longitude"] != 0
+
+
+def test_gestao_edita_descricao_com_put(mundo):
+    id_oc = _criar_ocorrencia(mundo)
+    r = mundo["client"].put(
+        f"/gestao/ocorrencias/{id_oc}",
+        json={"descricao": "  Reparo necessário na faixa da direita  "},
+        headers=H(mundo, "gestor1"),
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["descricao"] == "Reparo necessário na faixa da direita"
+
+    detalhe = mundo["client"].get(
+        f"/gestao/ocorrencias/{id_oc}",
+        headers=H(mundo, "gestor1"),
+    )
+    assert detalhe.json()["descricao"] == "Reparo necessário na faixa da direita"
+
+
+def test_gestor_de_outra_cidade_nao_edita_ocorrencia(mundo):
+    id_oc = _criar_ocorrencia(mundo)
+    r = mundo["client"].put(
+        f"/gestao/ocorrencias/{id_oc}",
+        json={"descricao": "Alteração não autorizada"},
+        headers=H(mundo, "gestor2"),
+    )
+    assert r.status_code == 403
+
+
+def test_delete_cancela_sem_apagar_ocorrencia_ou_historico(mundo, admin_conn):
+    id_oc = _criar_ocorrencia(mundo)
+    r = mundo["client"].delete(
+        f"/gestao/ocorrencias/{id_oc}",
+        headers=H(mundo, "gestor1"),
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "descartada"
+
+    preservada = admin_conn.execute(
+        "SELECT status FROM ocorrencias WHERE id_ocorrencia = %s",
+        (id_oc,),
+    ).fetchone()
+    historico = admin_conn.execute(
+        "SELECT status_novo, justificativa FROM historico_status WHERE id_ocorrencia = %s "
+        "ORDER BY id_historico DESC LIMIT 1",
+        (id_oc,),
+    ).fetchone()
+    assert preservada["status"] == "descartada"
+    assert historico["status_novo"] == "descartada"
+    assert historico["justificativa"] == "Cancelada pela gestão"

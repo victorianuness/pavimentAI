@@ -18,6 +18,8 @@ let areas = [];          // /admin/areas (inclui desativadas)
 let tipos = [];
 let usuariosPag = { deslocamento: 0, total: 0 };
 let usuarioEmEdicao = null;
+let usuarioSelecionadoId = null;
+let detalhesUsuario = null;
 let tipoEmEdicao = null;
 let ibgeSelecionado = null;
 let mapaPrevia = null;
@@ -219,20 +221,17 @@ async function carregarUsuarios() {
     const res = await api(`/admin/usuarios?${q}`);
     usuariosPag.total = res.total;
     $('lista-usuarios').innerHTML = res.itens.length ? res.itens.map((u) => `
-      <div class="p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-9 h-9 rounded-full bg-brand-100 text-brand-800 grid place-items-center font-bold shrink-0">${escaparHTML(u.nome.trim()[0]?.toUpperCase() || '?')}</span>
-          <div class="min-w-0">
-            <p class="font-semibold truncate">${escaparHTML(u.nome)}</p>
-            <p class="text-xs text-ink-soft truncate">${escaparHTML(u.email)}${u.cidade_gestao ? ` · gestor de ${escaparHTML(u.cidade_gestao)}` : ''}${u.cidade_residencia ? ` · mora em ${escaparHTML(u.cidade_residencia)}` : ''}</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          ${u.status_conta !== 'ativa' ? `<span class="badge badge-ambar">${escaparHTML(u.status_conta)}</span>` : ''}
-          ${badgePapel(u.papel)}
-          <button class="btn btn-outline btn-sm" data-papel="${u.id_usuario}"
-            ${u.id_usuario === eu.id_usuario ? 'disabled title="Você não pode mudar o próprio papel"' : ''}>Alterar papel</button>
-        </div>
+      <div class="p-3 flex items-center justify-between gap-2 ${Number(usuarioSelecionadoId) === u.id_usuario ? 'bg-brand-50' : ''}">
+        <button type="button" class="flex items-center gap-3 min-w-0 flex-1 text-left" data-selecionar="${u.id_usuario}">
+          <span class="w-10 h-10 rounded-full bg-brand-100 text-brand-800 grid place-items-center font-bold shrink-0">${escaparHTML(u.nome.trim()[0]?.toUpperCase() || '?')}</span>
+          <span class="min-w-0">
+            <span class="block font-semibold truncate">${escaparHTML(u.nome)}</span>
+            <span class="block text-xs text-ink-soft truncate">${escaparHTML(u.email)}${u.cidade_gestao ? ` · gestor de ${escaparHTML(u.cidade_gestao)}` : ''}</span>
+            <span class="block mt-1">${badgePapel(u.papel)} ${u.status_conta !== 'ativa' ? `<span class="badge badge-ambar">${escaparHTML(u.status_conta)}</span>` : ''}</span>
+          </span>
+        </button>
+        <button class="btn btn-outline btn-sm shrink-0" data-papel="${u.id_usuario}"
+          ${u.id_usuario === eu.id_usuario ? 'disabled title="Você não pode mudar o próprio papel"' : ''}>Papel</button>
       </div>`).join('')
       : '<p class="p-6 text-sm text-ink-soft">Nenhum usuário encontrado.</p>';
     window._usuariosPagina = Object.fromEntries(res.itens.map((u) => [u.id_usuario, u]));
@@ -242,6 +241,130 @@ async function carregarUsuarios() {
     $('u-resumo').textContent = `${de}–${ate} de ${res.total}`;
     $('u-ant').disabled = usuariosPag.deslocamento === 0;
     $('u-prox').disabled = ate >= res.total;
+    if (res.itens.length) {
+      if (!res.itens.some((user) => user.id_usuario === usuarioSelecionadoId)) {
+        const primeiroCidadao = res.itens.find((user) => user.papel === 'cidadao');
+        usuarioSelecionadoId = (primeiroCidadao || res.itens[0]).id_usuario;
+      }
+      await selecionarUsuario(usuarioSelecionadoId, false);
+    } else {
+      usuarioSelecionadoId = null;
+      detalhesUsuario = null;
+      $('detalhe-usuario').innerHTML = '<p class="text-sm text-ink-soft">Nenhum usuário nesta página.</p>';
+    }
+  } catch (e) { erro(e); }
+}
+
+async function selecionarUsuario(id, atualizarLista = true) {
+  try {
+    detalhesUsuario = await api(`/admin/usuarios/${id}`);
+    usuarioSelecionadoId = detalhesUsuario.id_usuario;
+    renderDetalheUsuario();
+    if (atualizarLista) {
+      document.querySelectorAll('#lista-usuarios [data-selecionar]').forEach((botao) => {
+        botao.parentElement.classList.toggle(
+          'bg-brand-50',
+          Number(botao.dataset.selecionar) === usuarioSelecionadoId,
+        );
+      });
+    }
+  } catch (e) { erro(e); }
+}
+
+function renderDetalheUsuario() {
+  const u = detalhesUsuario;
+  if (!u) return;
+  const inicial = escaparHTML(u.nome.trim()[0]?.toUpperCase() || '?');
+  const relatorios = u.buracos.length ? u.buracos.map((o) => {
+    const mapa = `https://www.openstreetmap.org/?mlat=${encodeURIComponent(o.latitude)}&mlon=${encodeURIComponent(o.longitude)}#map=17/${encodeURIComponent(o.latitude)}/${encodeURIComponent(o.longitude)}`;
+    return `<article class="rounded-lg border border-line p-3">
+      <div class="flex items-start justify-between gap-2">
+        <p class="font-semibold text-sm">#${Number(o.id_ocorrencia)} · ${escaparHTML(o.descricao || 'Buraco sem descrição')}</p>
+        <span class="badge ${o.status === 'aberta' ? 'badge-ambar' : 'badge-cinza'}">${escaparHTML(o.status)}</span>
+      </div>
+      <div class="mt-2 flex justify-between gap-2 text-xs text-ink-soft">
+        <span>${new Date(o.criado_em).toLocaleDateString('pt-BR')}</span>
+        <a class="text-brand-700 underline" href="${mapa}" target="_blank" rel="noopener noreferrer">Ver local</a>
+      </div>
+    </article>`;
+  }).join('') : '<p class="text-sm text-ink-soft">Este usuário ainda não registrou buracos.</p>';
+
+  $('detalhe-usuario').innerHTML = `
+    <div class="text-center">
+      <div class="mx-auto w-20 h-20 rounded-full bg-brand-100 text-brand-800 grid place-items-center text-3xl font-extrabold" role="img" aria-label="Avatar sem foto de perfil">${inicial}</div>
+      <p class="text-[11px] text-ink-faint mt-2">Foto de perfil não cadastrada</p>
+      <h2 class="font-extrabold text-lg mt-2">${escaparHTML(u.nome)}</h2>
+      <p class="text-sm text-ink-soft break-all">${escaparHTML(u.email)}</p>
+    </div>
+    <dl class="mt-5 grid grid-cols-2 gap-3 text-sm">
+      <div><dt class="text-xs text-ink-soft">Telefone</dt><dd class="font-semibold">${escaparHTML(u.telefone || '—')}</dd></div>
+      <div><dt class="text-xs text-ink-soft">Conta</dt><dd class="font-semibold">${escaparHTML(u.status_conta)}</dd></div>
+      <div><dt class="text-xs text-ink-soft">Papel</dt><dd>${badgePapel(u.papel)}</dd></div>
+      <div><dt class="text-xs text-ink-soft">Município</dt><dd class="font-semibold">${escaparHTML(u.cidade_residencia || u.cidade_gestao || '—')}</dd></div>
+    </dl>
+    <div class="mt-5 border-t border-line pt-4">
+      <div class="flex justify-between items-center gap-3">
+        <h3 class="font-bold">Buracos registrados</h3>
+        <span class="badge badge-azul">${Number(u.total_buracos)}</span>
+      </div>
+      <div class="mt-3 space-y-2 max-h-64 overflow-y-auto">${relatorios}</div>
+    </div>
+    ${u.papel === 'cidadao' ? `
+      <form id="form-editar-cidadao" class="mt-5 border-t border-line pt-4 space-y-3">
+        <h3 class="font-bold">Editar dados do cidadão</h3>
+        <div><label class="label" for="editar-cidadao-nome">Nome</label><input id="editar-cidadao-nome" class="input" value="${escaparHTML(u.nome)}" minlength="2" maxlength="120" required /></div>
+        <div><label class="label" for="editar-cidadao-telefone">Telefone</label><input id="editar-cidadao-telefone" class="input" value="${escaparHTML(u.telefone || '')}" inputmode="tel" /></div>
+        <button class="btn btn-primary btn-sm" type="submit">Salvar alterações</button>
+        ${u.status_conta !== 'desativada' ? `<button class="btn btn-danger btn-sm ml-1" type="button" data-desativar="${u.id_usuario}">Desativar cidadão</button>` : ''}
+      </form>` : ''}
+  `;
+  $('form-editar-cidadao')?.addEventListener('submit', salvarDadosCidadao);
+  $('detalhe-usuario').querySelector('[data-desativar]')?.addEventListener('click', desativarCidadao);
+}
+
+async function salvarDadosCidadao(event) {
+  event.preventDefault();
+  try {
+    await api(`/admin/usuarios/${usuarioSelecionadoId}`, {
+      method: 'PUT',
+      json: {
+        nome: $('editar-cidadao-nome').value.trim(),
+        telefone: $('editar-cidadao-telefone').value.trim() || null,
+      },
+    });
+    toast('Dados do cidadão atualizados.', 'sucesso');
+    await carregarUsuarios();
+  } catch (e) { erro(e); }
+}
+
+async function desativarCidadao(event) {
+  const id = Number(event.currentTarget.dataset.desativar);
+  if (!window.confirm('Desativar esta conta? Os relatos serão preservados e as sessões encerradas.')) return;
+  try {
+    await api(`/admin/usuarios/${id}`, { method: 'DELETE' });
+    toast('Conta desativada. Os relatos foram preservados.', 'sucesso');
+    await carregarUsuarios();
+  } catch (e) { erro(e); }
+}
+
+async function cadastrarCidadao(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  try {
+    const resultado = await api('/auth/cadastro', {
+      method: 'POST',
+      json: {
+        nome: $('novo-nome').value.trim(),
+        email: $('novo-email').value.trim(),
+        telefone: $('novo-telefone').value.trim(),
+        senha: $('nova-senha').value,
+      },
+    });
+    form.reset();
+    toast(resultado.mensagem, 'sucesso');
+    $('u-papel').value = 'cidadao';
+    usuariosPag.deslocamento = 0;
+    carregarUsuarios();
   } catch (e) { erro(e); }
 }
 
@@ -374,11 +497,14 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   // usuários
   $('form-usuarios').addEventListener('submit', (e) => { e.preventDefault(); usuariosPag.deslocamento = 0; carregarUsuarios(); });
+  $('form-criar-cidadao').addEventListener('submit', cadastrarCidadao);
   $('u-ant').addEventListener('click', () => { usuariosPag.deslocamento = Math.max(0, usuariosPag.deslocamento - POR_PAGINA); carregarUsuarios(); });
   $('u-prox').addEventListener('click', () => { usuariosPag.deslocamento += POR_PAGINA; carregarUsuarios(); });
   $('lista-usuarios').addEventListener('click', (e) => {
     const b = e.target.closest('[data-papel]');
     if (b) abrirDialogoPapel(b.dataset.papel);
+    const selecionar = e.target.closest('[data-selecionar]');
+    if (selecionar) selecionarUsuario(Number(selecionar.dataset.selecionar));
   });
   $('papel-novo').addEventListener('change', atualizarCampoArea);
   $('form-papel').addEventListener('submit', salvarPapel);

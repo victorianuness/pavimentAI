@@ -12,6 +12,7 @@ from ..paginacao import paginar
 from ..schemas import (
     AreaAlterarIn,
     AreaNovaIn,
+    AtualizarPerfilIn,
     PapelIn,
     TipoAlterarIn,
     TipoNovoIn,
@@ -200,7 +201,7 @@ def listar_usuarios(
     u=Depends(SoAdmin),
     conn=Depends(get_conn_admin),
 ):
-    """Procura usuários para o admin promover a gestor. Nunca mostra senha."""
+    """Pesquisa contas para a administração. Nunca mostra senhas."""
     return paginar(
         conn,
         """
@@ -226,6 +227,126 @@ def listar_usuarios(
         limite,
         deslocamento,
     )
+
+
+@router.get("/usuarios/{id_usuario}")
+def detalhe_usuario(id_usuario: IdBigint, u=Depends(SoAdmin), conn=Depends(get_conn_admin)):
+    """Detalha um usuário e seus relatos de buracos, sem expor credenciais."""
+    usuario = conn.execute(
+        """
+        SELECT x.id_usuario, x.nome, x.email, x.telefone, x.papel, x.status_conta,
+               x.email_verificado, x.telefone_verificado, x.criado_em,
+               x.id_area_gestao, g.nome AS cidade_gestao,
+               x.id_area_residencia, r.nome AS cidade_residencia
+        FROM usuarios x
+        LEFT JOIN areas_atendimento g ON g.id_area = x.id_area_gestao
+        LEFT JOIN areas_atendimento r ON r.id_area = x.id_area_residencia
+        WHERE x.id_usuario = %s
+        """,
+        (id_usuario,),
+    ).fetchone()
+    if usuario is None:
+        raise HTTPException(404, "Usuário não encontrado.")
+
+    total_buracos = conn.execute(
+        "SELECT count(*) AS total FROM ocorrencias "
+        "WHERE id_usuario_criador = %s AND tipo = 'buraco'",
+        (id_usuario,),
+    ).fetchone()["total"]
+    buracos = conn.execute(
+        """
+        SELECT id_ocorrencia, descricao, status, criado_em, latitude, longitude
+        FROM ocorrencias
+        WHERE id_usuario_criador = %s AND tipo = 'buraco'
+        ORDER BY criado_em DESC
+        LIMIT 20
+        """,
+        (id_usuario,),
+    ).fetchall()
+    return {**usuario, "total_buracos": total_buracos, "buracos": buracos}
+
+
+@router.put("/usuarios/{id_usuario}")
+def atualizar_usuario(
+    id_usuario: IdBigint,
+    dados: AtualizarPerfilIn,
+    u=Depends(SoAdmin),
+    conn=Depends(get_conn_admin),
+):
+    """Permite ao admin corrigir nome e telefone de uma conta de cidadão."""
+    atual = conn.execute(
+        "SELECT papel, telefone, telefone_verificado FROM usuarios "
+        "WHERE id_usuario = %s FOR UPDATE",
+        (id_usuario,),
+    ).fetchone()
+    if atual is None:
+        raise HTTPException(404, "Usuário não encontrado.")
+    if atual["papel"] != "cidadao":
+        raise HTTPException(409, "Esta ação só está disponível para contas de cidadão.")
+    if dados.telefone is not None and dados.telefone != atual["telefone"] and atual["telefone_verificado"]:
+        raise HTTPException(409, "Telefone já verificado: a troca ainda não está disponível.")
+
+    try:
+        usuario = conn.execute(
+            """
+            UPDATE usuarios
+            SET nome = COALESCE(%s::varchar, nome),
+                telefone = COALESCE(%s::varchar, telefone)
+            WHERE id_usuario = %s
+            RETURNING id_usuario, nome, email, telefone, papel, status_conta
+            """,
+            (dados.nome, dados.telefone, id_usuario),
+        ).fetchone()
+    except psycopg.errors.UniqueViolation:
+        raise HTTPException(409, "Este telefone já está cadastrado em outra conta.")
+    auditoria.registrar(
+        conn,
+        "perfil_cidadao_alterado_pelo_admin",
+        u["id_usuario"],
+        "usuarios",
+        id_usuario,
+        {"campos": [k for k, v in dados.model_dump().items() if v is not None]},
+    )
+    return usuario
+
+
+@router.delete("/usuarios/{id_usuario}")
+def desativar_usuario(id_usuario: IdBigint, u=Depends(SoAdmin), conn=Depends(get_conn_admin)):
+    """Desativa um cidadão sem apagar seus relatos ou o histórico de auditoria."""
+    if id_usuario == u["id_usuario"]:
+        raise HTTPException(409, "Você não pode desativar a própria conta.")
+    atual = conn.execute(
+        "SELECT papel, status_conta FROM usuarios WHERE id_usuario = %s FOR UPDATE",
+        (id_usuario,),
+    ).fetchone()
+    if atual is None:
+        raise HTTPException(404, "Usuário não encontrado.")
+    if atual["papel"] != "cidadao":
+        raise HTTPException(409, "Esta ação só está disponível para contas de cidadão.")
+    if atual["status_conta"] == "desativada":
+        raise HTTPException(409, "Esta conta já está desativada.")
+
+    usuario = conn.execute(
+        """
+        UPDATE usuarios SET status_conta = 'desativada'
+        WHERE id_usuario = %s
+        RETURNING id_usuario, nome, email, papel, status_conta
+        """,
+        (id_usuario,),
+    ).fetchone()
+    conn.execute(
+        "UPDATE sessoes SET revogada_em = now() "
+        "WHERE id_usuario = %s AND revogada_em IS NULL",
+        (id_usuario,),
+    )
+    auditoria.registrar(
+        conn,
+        "conta_cidadao_desativada_pelo_admin",
+        u["id_usuario"],
+        "usuarios",
+        id_usuario,
+    )
+    return usuario
 
 
 @router.post("/usuarios/{id_usuario}/papel")

@@ -269,6 +269,15 @@ class MudarStatusIn(BaseModel):
         return self
 
 
+class AtualizarOcorrenciaGestaoIn(BaseModel):
+    descricao: str | None = Field(max_length=1000)
+
+    @field_validator("descricao")
+    @classmethod
+    def limpar_descricao(cls, v: str | None) -> str | None:
+        return (v.strip() or None) if v is not None else None
+
+
 class SinalizacaoIn(BaseModel):
     motivo: MotivoSinalizacao
     descricao: str | None = Field(default=None, max_length=500)

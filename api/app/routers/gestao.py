@@ -6,7 +6,13 @@ from .. import auditoria
 from ..db import get_conn
 from ..deps import exigir_gestao_da_area, exigir_papel
 from ..paginacao import paginar
-from ..schemas import AnaliseIn, MudarStatusIn, OcorrenciaOut, TriagemIn
+from ..schemas import (
+    AnaliseIn,
+    AtualizarOcorrenciaGestaoIn,
+    MudarStatusIn,
+    OcorrenciaOut,
+    TriagemIn,
+)
 from .ocorrencias import COLUNAS
 
 router = APIRouter(prefix="/gestao", tags=["Gestão"])
@@ -123,6 +129,7 @@ def listar(
             SELECT o.id_ocorrencia, o.tipo, o.categoria, o.descricao, o.status,
                    o.latitude, o.longitude, o.criado_em, o.verificada_em, o.id_area,
                    o.situacao_ia, o.triagem_decisao,
+                   c.nome AS criador_nome,
                    COALESCE(o.gravidade_verificada, o.gravidade_cidadao, ia.gravidade_ia) AS gravidade,
                    ia.confianca_max AS confianca_ia,
                    (SELECT count(*) FROM ocorrencia_midias om
@@ -131,6 +138,7 @@ def listar(
                      WHERE s.id_ocorrencia = o.id_ocorrencia AND s.status_analise = 'pendente')
                        AS sinalizacoes_pendentes
             FROM ocorrencias o
+            LEFT JOIN usuarios c ON c.id_usuario = o.id_usuario_criador
             {LATERAL_IA}
             WHERE (%(area)s::int IS NULL OR o.id_area = %(area)s::int)
               AND (%(status)s::text IS NULL OR o.status = %(status)s::text)
@@ -221,6 +229,41 @@ def detalhe(id_ocorrencia: IdBigint, u=Depends(Gestao), conn=Depends(get_conn)):
         "deteccoes_ia": deteccoes,
         "sinalizacoes": sinalizacoes,
     }
+
+
+@router.put("/ocorrencias/{id_ocorrencia}", response_model=OcorrenciaOut)
+def atualizar(
+    id_ocorrencia: IdBigint,
+    dados: AtualizarOcorrenciaGestaoIn,
+    u=Depends(Gestao),
+    conn=Depends(get_conn),
+):
+    """Atualiza a descrição sem alterar o relato original do cidadão."""
+    o = conn.execute(
+        "SELECT id_area FROM ocorrencias WHERE id_ocorrencia = %s FOR UPDATE",
+        (id_ocorrencia,),
+    ).fetchone()
+    if o is None:
+        raise HTTPException(404, "Ocorrência não encontrada")
+    exigir_gestao_da_area(u, o["id_area"])
+
+    atualizada = conn.execute(
+        f"""
+        UPDATE ocorrencias SET descricao = %s
+        WHERE id_ocorrencia = %s
+        RETURNING {COLUNAS}
+        """,
+        (dados.descricao, id_ocorrencia),
+    ).fetchone()
+    auditoria.registrar(
+        conn,
+        "ocorrencia_descricao_alterada",
+        u["id_usuario"],
+        "ocorrencias",
+        id_ocorrencia,
+        {"campo": "descricao"},
+    )
+    return atualizada
 
 
 @router.post("/ocorrencias/{id_ocorrencia}/status", response_model=OcorrenciaOut)
@@ -332,6 +375,17 @@ def mudar_status(
     )
 
     return nova
+
+
+@router.delete("/ocorrencias/{id_ocorrencia}", response_model=OcorrenciaOut)
+def cancelar(id_ocorrencia: IdBigint, u=Depends(Gestao), conn=Depends(get_conn)):
+    """Cancela sem apagar dados, mantendo histórico e auditoria."""
+    return mudar_status(
+        id_ocorrencia,
+        MudarStatusIn(status="descartada", justificativa="Cancelada pela gestão"),
+        u,
+        conn,
+    )
 
 
 @router.get("/sinalizacoes")

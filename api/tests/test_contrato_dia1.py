@@ -470,3 +470,54 @@ def test_clusters_rejeitam_parametros_invalidos(mundo):
     assert mundo["client"].get(
         base + "?lat_min=-23&lat_max=-22&lon_min=-46&lon_max=-45&tamanho_celula_m=5000"
     ).status_code == 422
+
+
+def test_admin_consulta_detalhes_e_buracos_do_usuario(mundo):
+    id_usuario = mundo["ana"]
+    admin = mundo["client"].get(
+        f"/admin/usuarios/{id_usuario}",
+        headers=H(mundo, "admin"),
+    )
+    assert admin.status_code == 200, admin.text
+    dados = admin.json()
+    assert dados["email"] == "ana@teste.com"
+    assert dados["total_buracos"] == 1
+    assert dados["buracos"][0]["id_ocorrencia"] == mundo["buraco"]
+
+    cidadao = mundo["client"].get(
+        f"/admin/usuarios/{id_usuario}",
+        headers=H(mundo, "ana"),
+    )
+    assert cidadao.status_code == 403
+
+
+def test_admin_atualiza_e_desativa_cidadao_sem_apagar_relato(mundo, admin_conn):
+    telefone = f"119{uuid4().int % 10**8:08d}"
+    id_usuario = admin_conn.execute(
+        """
+        INSERT INTO usuarios (nome, email, telefone, hash_senha, papel, status_conta, email_verificado)
+        VALUES ('Cidadão teste', %s, %s, %s, 'cidadao', 'ativa', true)
+        RETURNING id_usuario
+        """,
+        (f"cidadao-{uuid4().hex[:8]}@teste.com", telefone, gerar_hash_senha(SENHA)),
+    ).fetchone()["id_usuario"]
+
+    alteracao = mundo["client"].put(
+        f"/admin/usuarios/{id_usuario}",
+        json={"nome": "Cidadão atualizado"},
+        headers=H(mundo, "admin"),
+    )
+    assert alteracao.status_code == 200, alteracao.text
+    assert alteracao.json()["nome"] == "Cidadão atualizado"
+
+    desativacao = mundo["client"].delete(
+        f"/admin/usuarios/{id_usuario}",
+        headers=H(mundo, "admin"),
+    )
+    assert desativacao.status_code == 200, desativacao.text
+    assert desativacao.json()["status_conta"] == "desativada"
+    existe = admin_conn.execute(
+        "SELECT 1 FROM usuarios WHERE id_usuario = %s",
+        (id_usuario,),
+    ).fetchone()
+    assert existe is not None
