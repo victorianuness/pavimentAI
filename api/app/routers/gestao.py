@@ -2,7 +2,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
-from .. import auditoria
+from .. import auditoria, avisos_cidadao
 from ..db import get_conn
 from ..deps import exigir_gestao_da_area, exigir_papel
 from ..paginacao import paginar

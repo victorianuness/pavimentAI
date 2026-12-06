@@ -467,3 +467,26 @@ class VerificacaoOut(BaseModel):
     areas_verificadas: int
     areas_sem_contato: list[int]
     alertas: list[AlertaDetectadoOut]
+
+
+# ---------------------------------------------------------------- avisos ao cidadão (item 6)
+class NotificacaoOut(BaseModel):
+    id_notificacao: int
+    id_ocorrencia: int
+    status_anterior: str
+    status_novo: str
+    mensagem: str
+    lida_em: datetime | None
+    criado_em: datetime
+
+
+class PaginaNotificacoes(BaseModel):
+    total: int
+    limite: int
+    deslocamento: int
+    nao_lidas: int  # quantos avisos ainda não lidos a pessoa tem no total (não só nesta página)
+    itens: list[NotificacaoOut]
+
+
+class MarcadasOut(BaseModel):
+    marcadas: int
