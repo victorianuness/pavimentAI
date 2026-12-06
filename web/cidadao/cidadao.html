@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Gestão e acompanhamento de cidadãos e ocorrências registradas no PavimentAI." />
+  <title>Cidadãos — PavimentAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../assets/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="../assets/css/tema.css" />
+
+</head>
+<body data-pagina="cidadao" class="min-h-screen flex flex-col bg-surface">
+
+  <!-- Barra de Telemetria Superior -->
+  <div class="barra-telemetria-topo">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="ponto-vivo" aria-hidden="true"></span>
+        <span>MÓDULO DE CIDADÃOS · REST API (GET / POST / PUT / DELETE)</span>
+      </div>
+      <span id="ola" class="font-mono text-brand-600 font-bold">admin@admin</span>
+    </div>
+  </div>
+
+  <div id="cabecalho"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- Cabeçalho -->
+    <header class="card p-5 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-[#f5b800]">
+      <div>
+        <span class="tag-telemetria">Base de Colaboradores</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-0.5">Cidadãos</h1>
+        <p class="text-xs sm:text-sm text-ink-soft mt-1">Acompanhe os cidadãos cadastrados, dados de contato, total de registros e distinção entre buracos e acessibilidade.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-sincronizar" class="btn btn-outline btn-sm" title="Executar GET para atualizar lista">
+          ↻ Sincronizar (GET)
+        </button>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         CADASTRO DE NOVO CIDADÃO (POST)
+         ===================================================================== -->
+    <details class="card card-destaque">
+      <summary class="p-5 font-bold cursor-pointer flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-mono text-[11px] font-bold">POST</span>
+          <span class="text-white">Cadastrar novo cidadão</span>
+        </div>
+        <span class="text-xs text-ink-soft">Clique para expandir</span>
+      </summary>
+      <form id="form-criar-cidadao" class="px-5 pb-5 pt-2 grid sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <div class="lg:col-span-3">
+          <label class="label" for="novo-nome">Nome completo</label>
+          <input id="novo-nome" class="input" minlength="2" maxlength="120" placeholder="Ex.: Mariana Silva" required />
+        </div>
+        <div class="lg:col-span-3">
+          <label class="label" for="novo-email">E-mail</label>
+          <input id="novo-email" class="input" type="email" placeholder="mariana@email.com" required />
+        </div>
+        <div class="lg:col-span-2">
+          <label class="label" for="novo-telefone">Telefone</label>
+          <input id="novo-telefone" class="input font-mono" inputmode="tel" placeholder="(11) 99999-0000" required />
+        </div>
+        <div class="lg:col-span-2">
+          <label class="label" for="nova-senha">Senha inicial</label>
+          <input id="nova-senha" class="input" type="password" minlength="8" maxlength="128" placeholder="Mín. 8 caracteres" required />
+        </div>
+        <div class="lg:col-span-2">
+          <button class="btn btn-primary w-full" type="submit">+ Cadastrar (POST)</button>
+        </div>
+      </form>
+    </details>
+
+    <div class="faixa-viaria" aria-hidden="true"></div>
+
+    <!-- =====================================================================
+         PAINEL MATRICIAL (GET / PUT / DELETE)
+         ===================================================================== -->
+    <section class="card overflow-hidden">
+      <!-- Filtro / Busca (GET) -->
+      <div class="p-4 sm:p-5 border-b border-line flex flex-wrap items-end justify-between gap-3 bg-black/20">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/40 font-mono text-[11px] font-bold">GET</span>
+            <h2 class="font-extrabold text-lg text-white">Cidadãos e relatórios</h2>
+          </div>
+          <p id="total-cidadaos" class="text-xs text-ink-soft mt-1" aria-live="polite"></p>
+        </div>
+
+        <form id="form-busca-cidadao" class="flex flex-wrap gap-2 items-end">
+          <div>
+            <label class="label" for="busca-cidadao">Buscar cidadão</label>
+            <input id="busca-cidadao" class="input" placeholder="Nome ou e-mail..." />
+          </div>
+          <button type="submit" class="btn btn-primary">Filtrar</button>
+        </form>
+      </div>
+
+      <!-- Grade Matricial -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[780px]">
+          <thead>
+            <tr id="linha-avatares" class="border-b border-line bg-[#111417]">
+              <th class="w-48 p-4 border-r border-line align-bottom font-mono text-xs uppercase text-ink-soft">
+                <span class="tag-telemetria block mb-1">Perfis</span>
+                Cidadão
+              </th>
+            </tr>
+          </thead>
+          <tbody id="tabela-matriz-cidadaos" class="divide-y divide-line text-sm">
+            <!-- Conteúdo injetado dinamicamente via cidadao.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginação -->
+      <div class="px-4 py-3 border-t border-line flex items-center justify-between gap-3 text-sm bg-black/20">
+        <span id="paginacao-cidadaos" class="text-ink-soft font-mono text-xs"></span>
+        <div class="flex gap-2">
+          <button id="cid-anterior" class="btn btn-outline btn-sm">← Anterior</button>
+          <button id="cid-proxima" class="btn btn-outline btn-sm">Próxima →</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       MODAL DE EDIÇÃO DO CIDADÃO (PUT)
+       ===================================================================== -->
+  <dialog id="dlg-editar-cidadao" class="dlg w-full max-w-md">
+    <form id="form-editar-cidadao" method="dialog" class="p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-line pb-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 font-mono text-[11px] font-bold">PUT</span>
+          <h2 class="text-lg font-extrabold text-white">Editar cidadão <span id="edit-cid-id-label" class="font-mono text-brand-600"></span></h2>
+        </div>
+        <button type="button" id="fechar-modal-cid" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+
+      <input type="hidden" id="edit-cid-id" />
+
+      <div>
+        <label class="label" for="edit-cid-nome">Nome completo</label>
+        <input id="edit-cid-nome" class="input" minlength="2" maxlength="120" required />
+      </div>
+
+      <div>
+        <label class="label" for="edit-cid-email">E-mail</label>
+        <input id="edit-cid-email" class="input" type="email" required />
+      </div>
+
+      <div>
+        <label class="label" for="edit-cid-telefone">Telefone</label>
+        <input id="edit-cid-telefone" class="input font-mono" inputmode="tel" />
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-line">
+        <button type="button" id="cancelar-modal-cid" class="btn btn-ghost">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar alterações (PUT)</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="rodape"></div>
+
+  <!-- Scripts padrão + cidadao.js separado -->
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="cidadao.js"></script>
+</body>
+</html>

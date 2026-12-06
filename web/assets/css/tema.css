@@ -1,212 +1,591 @@
-/* =========================================================================
-   PavimentAI — tema compartilhado (clean, branco e azul marinho)
-   Componentes reutilizáveis: .btn  .card  .input  .badge  .switch  .modal
-   Se precisar de um componente novo usado em 2+ páginas, coloque AQUI.
-   ========================================================================= */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 :root {
-  --azul-50: #eef4fb;
-  --azul-100: #dbe8f7;
-  --azul-suave: #d0e4ff;
-  --azul-200: #bfd3ed;
-  --azul-500: #315f9d;
-  --azul-600: #1f4f87;
-  --azul-700: #173d68;
-  --azul-800: #102f56;
-  --azul-900: #071a33;
-  --tinta: #101c2d;
-  --tinta-suave: #5b6877;
-  --borda: #dbe4ef;
-  --fundo-suave: #f5f8fc;
-  --perigo: #c0392b;
+  /* Paleta Asfalto & Sinalização Viária */
+  --asfalto-950: #0d0f11;
+  --asfalto-900: #14171a;
+  --asfalto-850: #1a1e22;
+  --asfalto-800: #21262c;
+  --asfalto-700: #2d343c;
+  --asfalto-600: #3f4854;
+  
+  --sinal-amarelo: #f5b800;
+  --sinal-amarelo-hover: #ffca28;
+  --sinal-amarelo-suave: rgba(245, 184, 0, 0.14);
+  
+  --tinta: #f1f5f9;
+  --tinta-suave: #94a3b8;
+  --tinta-apagada: #64748b;
+  --borda: #2b323b;
+  --borda-destaque: rgba(245, 184, 0, 0.45);
+  
+  --verde-ok: #22c55e;
+  --vermelho-alerta: #ef4444;
+  --azul-acess: #3b82f6;
+  
   --raio: 0.75rem;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
 }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   color: var(--tinta);
-  background: var(--azul-50);
+  background-color: var(--asfalto-900);
+  /* Textura sutil de granulação asfáltica + grade técnica */
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 0),
+    linear-gradient(to bottom, #121518, #161a1e);
+  background-size: 16px 16px, 24px 24px, 100% 100%;
+  background-position: 0 0, 8px 8px, 0 0;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
-::selection { background: var(--azul-200); }
-:focus-visible { outline: 2px solid var(--azul-500); outline-offset: 2px; }
 
-/* ----------------------------------------------------------------- botões */
+::selection {
+  color: var(--asfalto-950);
+  background: var(--sinal-amarelo);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sinal-amarelo);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   SOBRESCRITA DE CLASSES UTILITÁRIAS (TAILWIND / TEMA.CSS) PARA DARK ASFALTO
+   ========================================================================== */
+body .bg-surface {
+  background-color: var(--asfalto-900) !important;
+}
+
+body .bg-white {
+  background-color: var(--asfalto-850) !important;
+}
+
+body .text-ink {
+  color: var(--tinta) !important;
+}
+
+body .text-ink-soft {
+  color: var(--tinta-suave) !important;
+}
+
+body .text-ink-faint {
+  color: var(--tinta-apagada) !important;
+}
+
+body .border-line {
+  border-color: var(--borda) !important;
+}
+
+body .bg-brand-600 {
+  background-color: var(--sinal-amarelo) !important;
+}
+
+body .text-brand-600 {
+  color: var(--sinal-amarelo) !important;
+}
+
+body .bg-brand-100 {
+  background-color: var(--sinal-amarelo-suave) !important;
+}
+
+body .text-brand-800 {
+  color: var(--sinal-amarelo) !important;
+}
+
+body .border-brand-600 {
+  border-color: var(--sinal-amarelo) !important;
+}
+
+/* ==========================================================================
+   ELEMENTOS DECORATIVOS DE SINALIZAÇÃO VIÁRIA
+   ========================================================================== */
+.faixa-viaria {
+  height: 4px;
+  width: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--sinal-amarelo) 0 28px,
+    transparent 28px 52px
+  );
+  opacity: 0.85;
+}
+
+.tag-telemetria {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sinal-amarelo);
+}
+
+.tag-telemetria::before {
+  content: "//";
+  opacity: 0.6;
+}
+
+/* ==========================================================================
+   BOTÕES
+   ========================================================================== */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  padding: .6rem 1.1rem; border-radius: .65rem; border: 1px solid transparent;
-  font-size: .875rem; font-weight: 600; line-height: 1.25; cursor: pointer;
-  transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: 0.55rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.btn-sm {
+  min-height: 2.1rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.8rem;
+}
+
+.btn-lg {
+  min-height: 3.1rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.98rem;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  color: var(--asfalto-950) !important;
+  background: var(--sinal-amarelo) !important;
+  border-color: var(--sinal-amarelo) !important;
+  box-shadow: 0 6px 20px rgba(245, 184, 0, 0.22);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--sinal-amarelo-hover) !important;
+  box-shadow: 0 8px 25px rgba(245, 184, 0, 0.34);
+}
+
+.btn-outline {
+  color: var(--tinta) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: var(--asfalto-600) !important;
+}
+
+.btn-outline:hover:not(:disabled) {
+  color: var(--sinal-amarelo) !important;
+  border-color: var(--sinal-amarelo) !important;
+  background: var(--sinal-amarelo-suave) !important;
+}
+
+.btn-ghost {
+  color: var(--tinta-suave) !important;
+  background: transparent !important;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  color: var(--tinta) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ==========================================================================
+   CARDS & PAINÉIS DE ASFALTO
+   ========================================================================== */
+.card,
+.card-soft {
+  background: linear-gradient(160deg, var(--asfalto-850), var(--asfalto-900)) !important;
+  border: 1px solid var(--borda) !important;
+  border-radius: var(--raio);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+
+.card-destaque {
+  border-color: var(--borda-destaque) !important;
+  box-shadow: 0 0 0 1px rgba(245, 184, 0, 0.12), 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   INPUTS, SELECTS E FORMULÁRIOS
+   ========================================================================== */
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.5rem 0.8rem;
+  color: var(--tinta) !important;
+  background-color: var(--asfalto-950) !important;
+  border: 1px solid var(--asfalto-600) !important;
+  border-radius: 0.55rem;
+  font-size: 0.9rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.select option {
+  background-color: var(--asfalto-900);
+  color: var(--tinta);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--tinta-apagada);
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--sinal-amarelo) !important;
+  box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.18) !important;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--tinta-suave) !important;
+}
+
+.switch {
+  background-color: var(--asfalto-700);
+  border: 1px solid var(--asfalto-600);
+}
+
+.switch[aria-checked="true"] {
+  background: var(--sinal-amarelo) !important;
+  border-color: var(--sinal-amarelo) !important;
+}
+
+/* ==========================================================================
+   CABEÇALHO, NAVEGAÇÃO E RODAPÉ
+   ========================================================================== */
+#cabecalho > header {
+  background: rgba(16, 19, 22, 0.92) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--borda) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+#cabecalho > header > div:first-child {
+  min-height: 4.25rem;
+}
+
+.nav-link,
+.side-link {
+  color: var(--tinta-suave) !important;
+  border-radius: 0.55rem;
+  font-weight: 600;
+  transition: all 150ms ease;
+}
+
+.nav-link:hover,
+.nav-link.ativo,
+.side-link:hover,
+.side-link.ativo {
+  color: var(--sinal-amarelo) !important;
+  background: var(--sinal-amarelo-suave) !important;
+}
+
+.side-link.ativo {
+  border-left: 3px solid var(--sinal-amarelo);
+}
+
+#rodape > footer {
+  background: var(--asfalto-950) !important;
+  border-top: 1px solid var(--borda) !important;
+  color: var(--tinta-suave) !important;
+}
+
+#rodape > footer p:first-child span {
+  color: var(--sinal-amarelo) !important;
+}
+
+/* ==========================================================================
+   LANDING PAGE (index copy.html — data-pagina="inicio")
+   ========================================================================== */
+.barra-telemetria-topo {
+  background: var(--asfalto-950);
+  border-bottom: 1px solid var(--borda);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--tinta-suave);
+}
+
+.ponto-vivo {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--verde-ok);
+  box-shadow: 0 0 8px var(--verde-ok);
+  animation: pulsar-sensor 2s infinite;
+}
+
+@keyframes pulsar-sensor {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.destaque-asfalto {
+  display: inline-block;
+  padding: 0.05em 0.32em;
+  color: var(--asfalto-950);
+  background: var(--sinal-amarelo);
+  border-radius: 0.25rem;
+  box-decoration-break: clone;
+}
+
+/* Visor simulado da câmera Raspberry Pi no caminhão de coleta */
+.visor-camera {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  border: 1px solid var(--asfalto-600);
+  background:
+    radial-gradient(circle at 50% 35%, #2b3138 0%, #16191d 75%),
+    #14171a;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+/* Perspectiva da pista de asfalto dentro do visor */
+.pista-simulada {
+  position: relative;
+  height: 21rem;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0),
+    linear-gradient(180deg, #1b2026 0%, #242a32 45%, #191d22 100%);
+  background-size: 10px 10px, 100% 100%;
+  overflow: hidden;
+}
+
+.pista-simulada::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(108deg, transparent 22%, rgba(255, 255, 255, 0.16) 22.4%, rgba(255, 255, 255, 0.16) 23.2%, transparent 23.6%),
+    linear-gradient(72deg, transparent 76.4%, rgba(255, 255, 255, 0.16) 76.8%, rgba(255, 255, 255, 0.16) 77.6%, transparent 78%);
+}
+
+.faixa-central-animada {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(245, 184, 0, 0.85) 0 28px,
+    transparent 28px 58px
+  );
+  animation: rolar-asfalto 2.4s linear infinite;
+}
+
+@keyframes rolar-asfalto {
+  from { background-position-y: 0; }
+  to { background-position-y: 58px; }
+}
+
+.buraco-simulado {
+  position: absolute;
+  left: 56%;
+  bottom: 24%;
+  width: 6.2rem;
+  height: 3.3rem;
+  transform: translateX(-50%);
+  border-radius: 48% 52% 44% 56% / 58% 42% 58% 42%;
+  background: radial-gradient(ellipse at 45% 40%, #090a0c 35%, #16191e 85%, #2f3640 100%);
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(255, 255, 255, 0.08);
+}
+
+.bbox-ia {
+  position: absolute;
+  left: 56%;
+  bottom: 21%;
+  width: 7.4rem;
+  height: 4.3rem;
+  transform: translateX(-50%);
+  border: 2px solid var(--sinal-amarelo);
+  background: rgba(245, 184, 0, 0.08);
+  box-shadow: 0 0 20px rgba(245, 184, 0, 0.25);
+}
+
+.bbox-ia-label {
+  position: absolute;
+  top: -1.45rem;
+  left: -2px;
+  padding: 0.12rem 0.45rem;
+  background: var(--sinal-amarelo);
+  color: var(--asfalto-950);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
   white-space: nowrap;
 }
-.btn:disabled { opacity: .55; cursor: not-allowed; }
-.btn-primary { background: var(--azul-600); color: #fff; }
-.btn-primary:hover:not(:disabled) { background: var(--azul-700); }
-.btn-outline { background: #fff; color: var(--tinta); border-color: #cfe0d6; }
-.btn-outline:hover:not(:disabled) { background: var(--azul-50); border-color: var(--azul-200); }
-.btn-ghost { background: transparent; color: var(--tinta-suave); }
-.btn-ghost:hover:not(:disabled) { background: var(--azul-50); color: var(--azul-700); }
-.btn-danger { background: #fff; color: var(--perigo); border-color: #f0c9c4; }
-.btn-danger:hover:not(:disabled) { background: #fdf1ef; }
-.btn-sm { padding: .35rem .7rem; font-size: .8rem; border-radius: .55rem; }
-.btn-lg { padding: .8rem 1.5rem; font-size: .95rem; border-radius: .8rem; }
-/* ------------------------------------------------------------------ cartão */
-.card {
-  background: #fff; border: 1px solid var(--borda); border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(7, 26, 51, .04);
-}
-.card-soft { background: var(--fundo-suave); border: 1px solid var(--borda); border-radius: 1rem; }
 
-/* ----------------------------------------------------------------- formulário */
-.label { display: block; font-size: .75rem; font-weight: 600; color: var(--tinta-suave); margin-bottom: .3rem; }
-.input, .select, .textarea {
-  width: 100%; background: #fff; border: 1px solid #d5e3db; border-radius: .65rem;
-  padding: .55rem .8rem; font-size: .875rem; color: var(--tinta);
-  transition: border-color .15s, box-shadow .15s;
+/* Barra de Pipeline de Confiança */
+.pipeline-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #ef4444 0% 25%,
+    #f5b800 25% 60%,
+    #22c55e 60% 100%
+  );
 }
-.input::placeholder { color: #9aa6b4; }
-.input:focus, .select:focus, .textarea:focus {
-  outline: none; border-color: var(--azul-500); box-shadow: 0 0 0 3px rgba(49, 95, 157, .18);
-}
-.select { appearance: none; padding-right: 2rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235b6b62' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right .6rem center; }
-.select-sm { padding: .35rem 1.8rem .35rem .6rem; font-size: .8rem; border-radius: .55rem; width: auto; }
 
-/* ------------------------------------------------------------------- badges */
-.badge {
-  display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .55rem;
-  border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .02em;
-  border: 1px solid transparent; white-space: nowrap;
+.pipeline-marcador {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--asfalto-950);
+  border: 3px solid #fff;
+  transform: translate(-50%, -50%);
 }
-.badge-verde { background: var(--azul-100); color: var(--azul-900); border-color: var(--azul-200); }
-.badge-ambar { background: #fdf3dc; color: #7a5200; border-color: #f4dd9f; }
-.badge-vermelho { background: #fbe9e6; color: #8f2418; border-color: #f0c9c4; }
-.badge-azul { background: #e6f0fb; color: #1c4f8a; border-color: #c6dcf4; }
-.badge-roxo { background: #efe9fb; color: #50309a; border-color: #d9cdf3; }
-.badge-cinza { background: #eef2ef; color: #46544c; border-color: #dde5e0; }
 
-/* ------------------------------------------------------------------- switch */
-.switch {
-  position: relative; width: 2.4rem; height: 1.4rem; border-radius: 999px; border: 0;
-  background: #cdd9d2; cursor: pointer; flex: none; transition: background .15s;
+/* ==========================================================================
+   MAPA E ADMINISTRAÇÃO (mapa.html & index.html)
+   ========================================================================== */
+body[data-pagina="admin"] main,
+body[data-pagina="mapa"] main {
+  padding-top: clamp(1.5rem, 3.5vw, 2.5rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
 }
-.switch::after {
-  content: ''; position: absolute; top: .2rem; left: .2rem; width: 1rem; height: 1rem;
-  border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s;
-}
-.switch[aria-checked="true"] { background: var(--azul-600); }
-.switch[aria-checked="true"]::after { transform: translateX(1rem); }
-.switch:disabled { opacity: .5; cursor: not-allowed; }
 
-/* ---------------------------------------------------------------- navegação */
-.nav-link {
-  padding: .45rem .8rem; border-radius: .6rem; font-size: .875rem; font-weight: 600;
-  color: var(--tinta-suave); transition: background .15s, color .15s;
+body[data-pagina="admin"] main > div > section > header,
+body[data-pagina="mapa"] main > div:first-child {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--sinal-amarelo);
+  border-radius: var(--raio);
+  background: linear-gradient(120deg, var(--asfalto-850), var(--asfalto-900));
 }
-.nav-link:hover { background: var(--azul-50); color: var(--azul-700); }
-.nav-link.ativo { background: var(--azul-100); color: var(--azul-900); }
 
-.side-link {
-  display: flex; align-items: center; gap: .65rem; padding: .6rem .8rem; border-radius: .7rem;
-  font-size: .875rem; font-weight: 600; color: var(--tinta-suave); cursor: pointer;
-  transition: background .15s, color .15s; width: 100%; text-align: left; background: none; border: 0;
+body[data-pagina="admin"] main h1,
+body[data-pagina="mapa"] main h1 {
+  color: var(--tinta) !important;
+  letter-spacing: -0.03em;
 }
-.side-link:hover { background: var(--azul-50); color: var(--azul-700); }
-.side-link.ativo { background: var(--azul-100); color: var(--azul-900); }
 
-/* -------------------------------------------------------------------- modal */
-.modal-fundo {
-  position: fixed; inset: 0; z-index: 60; background: rgba(7, 26, 51, .5);
-  backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 1rem;
+body[data-pagina="admin"] main h2 {
+  color: var(--tinta) !important;
 }
-.modal-fundo.hidden { display: none; }
+
+body[data-pagina="admin"] .divide-y > :not([hidden]) ~ :not([hidden]),
+body[data-pagina="admin"] .border-t,
+body[data-pagina="mapa"] .border-t {
+  border-color: var(--borda) !important;
+}
+
+#mapa-principal,
+#mapa-previa {
+  border: 2px solid var(--asfalto-600) !important;
+  border-radius: var(--raio);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+  background: var(--asfalto-950);
+}
+
+/* Controles Leaflet escuros */
+.leaflet-control-zoom a {
+  background-color: var(--asfalto-850) !important;
+  color: var(--tinta) !important;
+  border-color: var(--borda) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: var(--asfalto-700) !important;
+  color: var(--sinal-amarelo) !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--asfalto-850) !important;
+  color: var(--tinta) !important;
+  border: 1px solid var(--borda);
+}
+
+/* ==========================================================================
+   MODAIS E DIÁLOGOS
+   ========================================================================== */
+dialog.dlg,
 .modal-caixa {
-  background: #fff; border-radius: 1.1rem; width: 100%; max-height: 92vh; overflow-y: auto;
-  box-shadow: 0 20px 50px rgba(7, 26, 51, .25);
-}
-dialog.dlg {
-  border: 0; border-radius: 1.1rem; padding: 0; width: min(28rem, calc(100vw - 2rem));
-  box-shadow: 0 20px 50px rgba(7, 26, 51, .25); color: var(--tinta);
-}
-dialog.dlg::backdrop { background: rgba(7, 26, 51, .5); backdrop-filter: blur(2px); }
-
-/* -------------------------------------------------------------------- toast */
-.toast {
-  pointer-events: auto; padding: .75rem 1rem; border-radius: .8rem; font-size: .85rem; font-weight: 600;
-  box-shadow: 0 8px 24px rgba(7, 26, 51, .18); border: 1px solid transparent;
-  animation: toast-in .2s ease-out;
-}
-.toast-info { background: var(--tinta); color: #fff; }
-.toast-sucesso { background: var(--azul-600); color: #fff; }
-.toast-erro { background: #b3261e; color: #fff; }
-.toast-aviso { background: #fdf3dc; color: #6b4700; border-color: #f4dd9f; }
-@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-/* --------------------------------------------------------------------- mapa */
-.mapa { position: relative; z-index: 0; isolation: isolate; }
-.leaflet-container { font-family: inherit; }
-.marker-pin {
-  width: 24px; height: 24px; border-radius: 50% 50% 50% 0; position: absolute;
-  transform: rotate(-45deg); left: 50%; top: 50%; margin: -15px 0 0 -12px;
-  border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .35);
-}
-.marker-pin::after {
-  content: ''; width: 10px; height: 10px; margin: 5px 0 0 5px; background: #fff;
-  position: absolute; border-radius: 50%;
-}
-.bbox-overlay {
-  position: absolute; border: 2px solid #e5484d; background: rgba(229, 72, 77, .16); pointer-events: none;
-}
-.bbox-label {
-  position: absolute; top: -20px; left: -2px; background: #e5484d; color: #fff; font-size: 10px;
-  font-weight: 700; padding: 1px 5px; border-radius: 3px; white-space: nowrap;
+  background: var(--asfalto-850) !important;
+  color: var(--tinta) !important;
+  border: 1px solid var(--asfalto-600) !important;
+  border-top: 3px solid var(--sinal-amarelo) !important;
+  border-radius: var(--raio);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
 }
 
-/* ------------------------------------------------------------------- utilitários */
-.fundo-malha {
-  background-color: var(--azul-600);
+dialog.dlg::backdrop,
+.modal-fundo {
+  background: rgba(8, 10, 12, 0.78) !important;
+  backdrop-filter: blur(6px);
 }
-.fundo-malha > div > div:first-child,
-.fundo-malha > div > div:first-child .text-ink {
-  color: #fff;
+
+/* ==========================================================================
+   PÁGINAS DE REDIRECIONAMENTO (cidadao.html & gestao.html)
+   ========================================================================== */
+body:not([data-pagina]) {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1.5rem;
 }
-.fundo-malha > div > div:first-child .text-ink-soft {
-  color: var(--azul-100);
+
+body:not([data-pagina]) p {
+  max-width: 34rem;
+  margin: 0;
+  padding: 2rem;
+  color: var(--tinta);
+  line-height: 1.75;
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--sinal-amarelo);
+  border-radius: var(--raio);
+  background: var(--asfalto-850);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
-.fundo-malha > div > div:first-child .text-brand-600 {
-  color: var(--azul-200);
+
+body:not([data-pagina]) a {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--sinal-amarelo);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
-#como-funciona{
-  background-color: var(--azul-50);
-}
-#como-funciona h2 {
-  color: var(--azul-800);
-}
-#como-funciona .card p {
-  color: var(--azul-100);
-}
-#como-funciona p{
-  color: var(--azul-500);
-}
-#como-funciona .card {
-  background: var(--azul-700);
-  border-color: var(--azul-700);
-}
-#como-funciona .card h3 {
-  color: #fff;
-}
-#como-funciona .card > span {
-  background: var(--azul-100);
-  color: var(--azul-900);
-}
-#perfis {
-  background-color: var(--azul-600);
-}
-#perfis h2 {
-  color: var(--azul-50);
-}
+
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

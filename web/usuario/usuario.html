@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Configurações de perfil, foto, biografia, segurança e privacidade no PavimentAI." />
+  <title>Configurações de perfil — PavimentAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../assets/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="../assets/css/tema.css" />
+</head>
+<body data-pagina="perfil" class="min-h-screen flex flex-col bg-surface">
+
+  <!-- Barra de Telemetria Superior -->
+  <div class="barra-telemetria-topo">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="ponto-vivo" aria-hidden="true"></span>
+        <span>CENTRAL DE CONTA · PERFIL, SEGURANÇA E PRIVACIDADE</span>
+      </div>
+      <span id="ola" class="font-mono text-brand-600 font-bold"></span>
+    </div>
+  </div>
+
+  <div id="cabecalho"></div>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- Cabeçalho -->
+    <header class="card p-6 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-[#f5b800]">
+      <div class="flex items-center gap-4">
+        <div id="avatar-preview-box" class="w-16 h-16 rounded-2xl bg-brand-100 border-2 border-brand-600/50 text-brand-600 font-mono text-xl font-extrabold grid place-items-center overflow-hidden shrink-0 shadow-lg">
+          <span id="avatar-iniciais">CD</span>
+          <img id="avatar-img-preview" class="w-full h-full object-cover hidden" alt="Foto de perfil" />
+        </div>
+        <div>
+          <span class="tag-telemetria">Configurações de Conta</span>
+          <h1 id="titulo-nome" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-0.5">Meu perfil</h1>
+          <p id="subtitulo-email" class="text-xs font-mono text-ink-soft mt-0.5"></p>
+        </div>
+      </div>
+    </header>
+
+    <!-- GRID DE CONFIGURAÇÕES -->
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <!-- ===================================================================
+           1. FOTO E DADOS PESSOAIS + DESCRIÇÃO / BIOGRAFIA
+           =================================================================== -->
+      <section class="card p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-line pb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 font-mono text-[10px] font-bold">PATCH</span>
+            <h2 class="font-extrabold text-lg text-white">Dados e biografia</h2>
+          </div>
+          <span class="text-xs text-ink-soft font-mono">Perfil público</span>
+        </div>
+
+        <form id="form-perfil-detalhado" class="space-y-4">
+          <div>
+            <label class="label" for="input-foto">Alterar foto de perfil</label>
+            <input id="input-foto" class="input text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-mono file:bg-brand-100 file:text-brand-600" type="file" accept="image/*" />
+            <p class="text-[11px] text-ink-faint mt-1">A imagem será otimizada e comprimida automaticamente.</p>
+          </div>
+
+          <div>
+            <label class="label" for="input-nome">Nome completo</label>
+            <input id="input-nome" class="input" minlength="2" maxlength="120" required />
+          </div>
+
+          <div>
+            <label class="label" for="input-descricao">Sobre mim / Descrição (Bio)</label>
+            <textarea id="input-descricao" class="textarea" rows="3" maxlength="300" placeholder="Conte um pouco sobre seu engajamento com a zeladoria urbana..."></textarea>
+          </div>
+
+          <div>
+            <label class="label" for="input-telefone">Telefone / WhatsApp</label>
+            <input id="input-telefone" class="input font-mono" inputmode="tel" placeholder="(11) 99999-0000" />
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full">Salvar alterações do perfil</button>
+        </form>
+      </section>
+
+      <!-- ===================================================================
+           2. SEGURANÇA (SENHA) E PRIVACIDADE (LGPD)
+           =================================================================== -->
+      <div class="space-y-6">
+        <!-- Segurança: Senha -->
+        <section class="card p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-line pb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-mono text-[10px] font-bold">POST</span>
+              <h2 class="font-extrabold text-lg text-white">Segurança e senha</h2>
+            </div>
+          </div>
+
+          <form id="form-seguranca" class="space-y-4">
+            <div>
+              <label class="label" for="senha-atual">Senha atual</label>
+              <input id="senha-atual" class="input" type="password" required />
+            </div>
+            <div>
+              <label class="label" for="senha-nova">Nova senha</label>
+              <input id="senha-nova" class="input" type="password" minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres" required />
+            </div>
+            <button type="submit" class="btn btn-outline w-full">Atualizar senha de acesso</button>
+          </form>
+        </section>
+
+        <!-- Privacidade & Exclusão LGPD -->
+        <section class="card p-6 border-red-500/30 space-y-4 bg-red-500/[0.02]">
+          <div class="flex items-center justify-between border-b border-line pb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/40 font-mono text-[10px] font-bold">DELETE</span>
+              <h2 class="font-extrabold text-lg text-red-400">ZONA DE PERIGO</h2>
+            </div>
+          </div>
+          <p class="text-xs text-ink-soft leading-relaxed">
+            Você pode solicitar a anonimização irreversível dos seus dados e o encerramento da sua conta a qualquer momento.
+          </p>
+          <button type="button" id="btn-deletar-conta" class="btn btn-sm w-full bg-red-500/15 text-red-400 border border-red-500/40 hover:bg-red-500/25">
+            Excluir / Anonimizar minha conta permanentemente
+          </button>
+        </section>
+      </div>
+
+    </div>
+
+  </main>
+
+  <div id="rodape"></div>
+
+  <!-- Scripts padrão + perfil-configuracoes.js separado -->
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="perfil-configuracoes.js"></script>
+</body>
+</html>

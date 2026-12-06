@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PavimentAI — Zeladoria urbana inteligente</title>
-  <meta name="description" content="Registre buracos e problemas de acessibilidade na sua cidade. A inteligência artificial valida a foto e a prefeitura resolve mais rápido." />
+  <title>PavimentAI — Zeladoria urbana inteligente e acessibilidade</title>
+  <meta name="description" content="Sensores embarcados em frotas urbanas e relatos de cidadãos mapeiam buracos e barreiras de acessibilidade com validação por inteligência artificial." />
 
+  <base href="../" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -17,166 +18,355 @@
 </head>
 <body data-pagina="inicio" class="min-h-screen flex flex-col">
 
+  <!-- Barra de Telemetria Superior -->
+  <div class="barra-telemetria-topo">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="ponto-vivo" aria-hidden="true"></span>
+        <span>REDE DE TELEMETRIA ATIVA · EDGE AI: RASPBERRY PI + YOLOv8</span>
+      </div>
+      <span class="hidden sm:inline text-slate-400">ZELADORIA VIÁRIA &amp; ACESSIBILIDADE URBANA</span>
+    </div>
+  </div>
+
   <div id="cabecalho"></div>
 
   <main class="flex-1">
 
-    <!-- ============================== HERO ============================== -->
-    <section class="fundo-malha">
-      <div class="max-w-7xl mx-auto px-4 pt-14 pb-12 sm:pt-20 sm:pb-16 grid lg:grid-cols-[1.15fr_.85fr] gap-10 items-center">
-        <div>
-          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-ink">
-            Buracos e barreiras na calçada, <span class="text-brand-600">resolvidos mais rápido.</span>
+    <!-- ======================== HERO SECTION ======================== -->
+    <section id="projeto" class="relative py-12 sm:py-20 border-b border-line">
+      <div class="max-w-7xl mx-auto px-4 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        
+        <!-- Coluna Texto -->
+        <div class="lg:col-span-7 space-y-6">
+          <p class="tag-telemetria">Visão Computacional Embarcada + Zeladoria Cidadã</p>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
+            Cada buraco <span class="destaque-asfalto">no mapa.</span><br />
+            Cada calçada acessível.
           </h1>
-          <p class="mt-5 text-lg text-ink-soft max-w-xl leading-relaxed">
-            Tire uma foto, marque o local e pronto. Nossa IA confere a imagem na hora e a
-            prefeitura recebe a ocorrência já priorizada por gravidade.
+
+          <p class="text-base sm:text-lg text-ink-soft max-w-2xl leading-relaxed">
+            Sensores embarcados em caminhões da coleta urbana mapeiam o asfalto automaticamente todos os dias — somados aos registros de acessibilidade enviados pelos cidadãos. Tudo validado por IA e priorizado para a prefeitura.
           </p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            <button id="cta-reportar" class="btn btn-primary btn-lg">Reportar um problema</button>
-            <a href="#mapa" class="btn btn-outline btn-lg">Ver o mapa</a>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="button" data-entrar="cadastro" class="btn btn-primary btn-lg">
+              Reportar um problema
+            </button>
+            <a href="#mapa-ao-vivo" class="btn btn-outline btn-lg">
+              Explorar mapa ao vivo
+            </a>
           </div>
-          <dl class="mt-10 grid grid-cols-3 gap-4 max-w-md">
-            <div><dt class="text-xs text-ink-soft">Municípios atendidos</dt>
-              <dd id="stat-municipios" class="text-2xl font-extrabold text-ink">—</dd></div>
-            <div><dt class="text-xs text-ink-soft">Ocorrências no mapa</dt>
-              <dd id="stat-ocorrencias" class="text-2xl font-extrabold text-ink">—</dd></div>
-            <div><dt class="text-xs text-ink-soft">Precisão da IA (teste)</dt>
-              <dd class="text-2xl font-extrabold text-ink">84,9%</dd></div>
-          </dl>
-        </div>
 
-        <!-- cartão de "como a foto é validada" -->
-        <aside class="card p-5 sm:p-6 lg:ml-6" aria-label="Exemplo de validação">
-          <p class="text-xs font-semibold text-ink-soft uppercase tracking-wider">Validação automática</p>
-          <ul class="mt-4 space-y-3">
-            <li class="flex gap-3 items-start p-3 rounded-xl bg-brand-50 border border-brand-100">
-              <span class="mt-0.5 w-7 h-7 rounded-lg bg-brand-600 text-white grid place-items-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-              <div><p class="font-bold text-sm">Confiança ≥ 60%</p>
-                <p class="text-xs text-ink-soft">Confirmada na hora e já aparece no mapa.</p></div>
-            </li>
-            <li class="flex gap-3 items-start p-3 rounded-xl bg-surface border border-line">
-              <span class="mt-0.5 w-7 h-7 rounded-lg bg-white border border-line text-brand-700 grid place-items-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-              <div><p class="font-bold text-sm">Entre 25% e 60%</p>
-                <p class="text-xs text-ink-soft">Vai para a fila de triagem da prefeitura.</p></div>
-            </li>
-            <li class="flex gap-3 items-start p-3 rounded-xl bg-surface border border-line">
-              <span class="mt-0.5 w-7 h-7 rounded-lg bg-white border border-line text-ink-soft grid place-items-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
-              <div><p class="font-bold text-sm">Abaixo de 25%</p>
-                <p class="text-xs text-ink-soft">Recusada, com dica de enquadramento.</p></div>
-            </li>
-          </ul>
-        </aside>
-      </div>
-    </section>
-
-    <!-- ============================== MAPA ============================== -->
-    <section id="mapa" class="max-w-7xl mx-auto px-4 py-12 scroll-mt-20">
-      <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Mapa público</h2>
-          <p class="text-ink-soft mt-1">Ocorrências confirmadas pela IA ou aprovadas pela prefeitura.</p>
-        </div>
-        <span id="mapa-estado" role="status" class="text-sm text-ink-soft"></span>
-      </div>
-
-      <div class="card p-3 mb-3 flex flex-wrap items-end gap-3">
-        <div class="min-w-[11rem] flex-1 sm:flex-none"><label class="label" for="filtro-area">Município</label>
-          <select id="filtro-area" class="select"><option value="">Todos os atendidos</option></select></div>
-        <div class="min-w-[11rem] flex-1 sm:flex-none"><label class="label" for="filtro-tipo">Tipo</label>
-          <select id="filtro-tipo" class="select"><option value="">Todos</option></select></div>
-        <div id="box-verificacao" class="hidden min-w-[11rem]"><label class="label" for="filtro-verif">Verificação</label>
-          <select id="filtro-verif" class="select">
-            <option value="verificadas">Só confirmadas</option>
-            <option value="todas">Todas (inclui triagem)</option>
-          </select></div>
-        <details class="ml-auto relative">
-          <summary class="btn btn-ghost btn-sm cursor-pointer list-none">Ajustar agrupamento</summary>
-          <div class="absolute right-0 mt-2 z-30 card p-4 grid grid-cols-2 gap-3 w-72 shadow-lg">
-            <div><label class="label" for="filtro-dias">Período</label>
-              <select id="filtro-dias" class="select">
-                <option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option>
-              </select></div>
-            <div><label class="label" for="filtro-celula">Célula</label>
-              <select id="filtro-celula" class="select">
-                <option value="100">100 m</option><option value="250" selected>250 m</option><option value="500">500 m</option>
-              </select></div>
-            <p class="col-span-2 text-xs text-ink-soft">Afastado, o mapa agrupa relatos em células. Aproxime para ver cada ocorrência.</p>
+          <!-- Métricas rápidas -->
+          <div class="pt-6 border-t border-line grid grid-cols-3 gap-4 max-w-lg">
+            <div>
+              <span class="label">Municípios</span>
+              <p class="text-2xl sm:text-3xl font-extrabold text-white font-mono">IBGE</p>
+              <span class="text-xs text-ink-faint">Malha oficial validada</span>
+            </div>
+            <div>
+              <span class="label">Coleta</span>
+              <p class="text-2xl sm:text-3xl font-extrabold text-white font-mono">24/7</p>
+              <span class="text-xs text-ink-faint">Frota + Cidadãos</span>
+            </div>
+            <div>
+              <span class="label">Precisão YOLO</span>
+              <p class="text-2xl sm:text-3xl font-extrabold text-brand-600 font-mono">84,9%</p>
+              <span class="text-xs text-ink-faint">Classificação em borda</span>
+            </div>
           </div>
-        </details>
-      </div>
+        </div>
 
-      <div class="relative">
-        <div id="mapa-principal" class="mapa w-full h-[62vh] min-h-[420px] rounded-2xl border border-line overflow-hidden"></div>
-        <div class="absolute left-3 bottom-3 z-[500] card px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-red-600"></i>Grave</span>
-          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-amber-500"></i>Moderado</span>
-          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-brand-600"></i>Leve</span>
-          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-blue-600"></i>Acessibilidade</span>
+        <!-- Coluna Visor Simulado da Câmera -->
+        <div class="lg:col-span-5">
+          <div class="visor-camera">
+            <!-- Header do HUD -->
+            <div class="px-4 py-2.5 bg-black/60 border-b border-line flex items-center justify-between text-[11px] font-mono text-slate-300">
+              <span class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                CAM_FROTA_04 · RASPBERRY_PI
+              </span>
+              <span class="text-brand-600 font-bold">INFERÊNCIA: 28ms</span>
+            </div>
+
+            <!-- Cena da rua com detecção -->
+            <div class="pista-simulada">
+              <div class="faixa-central-animada"></div>
+              <div class="buraco-simulado"></div>
+              <div class="bbox-ia">
+                <span class="bbox-ia-label">BURACO_VIARIO · 0.91</span>
+              </div>
+            </div>
+
+            <!-- Rodapé do HUD -->
+            <div class="px-4 py-3 bg-black/80 border-t border-line grid grid-cols-3 gap-2 text-xs font-mono">
+              <div>
+                <span class="block text-[10px] text-ink-faint uppercase">Classe</span>
+                <span class="font-bold text-white">Buraco Viário</span>
+              </div>
+              <div>
+                <span class="block text-[10px] text-ink-faint uppercase">Confiança</span>
+                <span class="font-bold text-brand-600">91,0% (AUTO)</span>
+              </div>
+              <div>
+                <span class="block text-[10px] text-ink-faint uppercase">Risco Viário</span>
+                <span class="font-bold text-red-400">PRIORIDADE #1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="faixa-viaria" aria-hidden="true"></div>
+
+    <!-- ======================== MAPA PÚBLICO AO VIVO ======================== -->
+    <section id="mapa-ao-vivo" class="py-14 sm:py-20 border-b border-line">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="tag-telemetria mb-2">Mapa Público em Tempo Real</p>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+              O que a cidade já registrou.
+            </h2>
+            <p class="text-ink-soft mt-1">
+              Ocorrências detectadas pelas câmeras da frota, relatos cidadãos validados ou aprovados pela prefeitura.
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="mapa-estado" role="status" class="text-xs font-mono text-ink-soft"></span>
+            <a href="rascunho_css/mapa.html" class="btn btn-outline btn-sm">Tela cheia ↗</a>
+          </div>
+        </div>
+
+        <!-- Filtros compatíveis com mapa-publico.js -->
+        <div class="card p-3.5 mb-4 flex flex-wrap items-end gap-3">
+          <div class="min-w-[11rem] flex-1 sm:flex-none">
+            <label class="label" for="filtro-area">Município</label>
+            <select id="filtro-area" class="select"><option value="">Todos os atendidos</option></select>
+          </div>
+          <div class="min-w-[11rem] flex-1 sm:flex-none">
+            <label class="label" for="filtro-tipo">Ocorrência / Tipo</label>
+            <select id="filtro-tipo" class="select"><option value="">Todos</option></select>
+          </div>
+          <div id="box-verificacao" class="hidden min-w-[11rem]">
+            <label class="label" for="filtro-verif">Verificação</label>
+            <select id="filtro-verif" class="select">
+              <option value="verificadas">Só confirmadas</option>
+              <option value="todas">Todas (inclui triagem)</option>
+            </select>
+          </div>
+          <details class="ml-auto relative">
+            <summary class="btn btn-outline btn-sm cursor-pointer list-none">⚙ Agrupamento &amp; Período</summary>
+            <div class="absolute right-0 mt-2 z-30 card card-destaque p-4 grid grid-cols-2 gap-3 w-72">
+              <div>
+                <label class="label" for="filtro-dias">Período</label>
+                <select id="filtro-dias" class="select">
+                  <option value="7">7 dias</option>
+                  <option value="30" selected>30 dias</option>
+                  <option value="90">90 dias</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="filtro-celula">Célula</label>
+                <select id="filtro-celula" class="select">
+                  <option value="100">100 m</option>
+                  <option value="250" selected>250 m</option>
+                  <option value="500">500 m</option>
+                </select>
+              </div>
+              <p class="col-span-2 text-xs text-ink-soft">
+                Afastado, o mapa agrupa relatos em células. Aproxime para ver cada ocorrência.
+              </p>
+            </div>
+          </details>
+        </div>
+
+        <div class="relative">
+          <div id="mapa-principal" class="mapa w-full h-[54vh] min-h-[380px]"></div>
+          <div class="absolute left-3 bottom-3 z-[500] card px-3.5 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono">
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-red-500"></i>Grave</span>
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-amber-400"></i>Moderado</span>
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-emerald-400"></i>Leve</span>
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-blue-500"></i>Acessibilidade</span>
+          </div>
         </div>
       </div>
-      <p class="mt-2 text-xs text-ink-soft">Dica: clique em qualquer ponto do mapa para reportar um problema naquele local.</p>
     </section>
 
-    <!-- ========================= COMO FUNCIONA ========================= -->
-    <section id="como-funciona" class="bg-surface border-y border-line scroll-mt-20">
-      <div class="max-w-7xl mx-auto px-4 py-14">
-        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Como funciona</h2>
-        <p class="text-ink-soft mt-1 max-w-xl">Três passos entre o buraco e o conserto.</p>
-        <ol class="mt-8 grid md:grid-cols-3 gap-4">
-          <li class="card p-6">
-            <span class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 grid place-items-center font-extrabold">1</span>
-            <h3 class="mt-4 font-bold text-lg">Registre com foto</h3>
-            <p class="mt-1.5 text-sm text-ink-soft leading-relaxed">Fotografe o problema no local. Comprimimos a imagem no seu aparelho e removemos os metadados (LGPD).</p>
-          </li>
-          <li class="card p-6">
-            <span class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 grid place-items-center font-extrabold">2</span>
-            <h3 class="mt-4 font-bold text-lg">A IA confere</h3>
-            <p class="mt-1.5 text-sm text-ink-soft leading-relaxed">O modelo YOLO11n identifica o buraco, estima a gravidade e barra fotos repetidas ou fora do município.</p>
-          </li>
-          <li class="card p-6">
-            <span class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 grid place-items-center font-extrabold">3</span>
-            <h3 class="mt-4 font-bold text-lg">A prefeitura age</h3>
-            <p class="mt-1.5 text-sm text-ink-soft leading-relaxed">A gestão recebe a fila priorizada, alerta de concentração por região e atualiza o status até a resolução.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
+    <div class="faixa-viaria" aria-hidden="true"></div>
 
-    <!-- ============================ PERFIS ============================ -->
-    <section id="perfis" class="w-full scroll-mt-20">
-      <div class="max-w-7xl mx-auto px-4 py-14">
-        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Para quem é</h2>
-        <div class="mt-8 grid md:grid-cols-3 gap-4">
-        <article class="card p-6 flex flex-col">
-          <h3 class="font-bold text-lg">Cidadão</h3>
-          <p class="mt-1.5 text-sm text-ink-soft leading-relaxed flex-1">Reporte ocorrências, acompanhe o andamento das suas e sinalize erros em registros de outras pessoas.</p>
-          <button data-entrar="cadastro" class="btn btn-outline mt-5">Criar conta</button>
-        </article>
-        <article class="card p-6 flex flex-col">
-          <h3 class="font-bold text-lg">Gestão municipal</h3>
-          <p class="mt-1.5 text-sm text-ink-soft leading-relaxed flex-1">Fila priorizada, triagem das fotos da IA, mudança de status e alertas por e-mail para a secretaria.</p>
-          <button data-entrar="login" class="btn btn-outline mt-5">Entrar como gestor</button>
-        </article>
-        <article class="card p-6 flex flex-col">
-          <h3 class="font-bold text-lg">Administração</h3>
-          <p class="mt-1.5 text-sm text-ink-soft leading-relaxed flex-1">Cadastro de municípios com a malha oficial do IBGE, papéis de acesso e catálogo de tipos de ocorrência.</p>
-          <button data-entrar="login" class="btn btn-outline mt-5">Entrar como admin</button>
-        </article>
+    <!-- ======================== ARQUITETURA HÍBRIDA ======================== -->
+    <section class="py-14 sm:py-20 border-b border-line">
+      <div class="max-w-7xl mx-auto px-4">
+        <p class="tag-telemetria mb-2">Arquitetura Híbrida de Coleta</p>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white max-w-2xl">
+          Dois olhos na rua. Uma fila única de manutenção.
+        </h2>
+        <p class="text-ink-soft mt-2 max-w-2xl">
+          Combinamos varredura automatizada por visão computacional nos caminhões de coleta com o olhar humano para barreiras de acessibilidade nas calçadas.
+        </p>
+
+        <div class="mt-10 grid md:grid-cols-3 gap-6">
+          <article class="card p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-mono text-2xl font-extrabold text-brand-600">01</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-white/5 text-ink-soft border border-line">FROTA + CIDADÃO</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white">Captura Dupla na Rua</h3>
+              <p class="text-sm text-ink-soft mt-2 leading-relaxed">
+                Câmeras com Raspberry Pi nos caminhões de lixo registram falhas no asfalto durante a rota normal. Nas calçadas, cidadãos fotografam rampas bloqueadas, pisos táteis quebrados ou buracos.
+              </p>
+            </div>
+            <p class="mt-6 pt-3 border-t border-line font-mono text-xs text-ink-faint">
+              Metadados EXIF removidos (LGPD)
+            </p>
+          </article>
+
+          <article class="card card-destaque p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-mono text-2xl font-extrabold text-brand-600">02</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-brand-100 text-brand-600 border border-brand-600/30">YOLOv8</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white">Auditoria por Visão Computacional</h3>
+              <p class="text-sm text-ink-soft mt-2 leading-relaxed">
+                O modelo neural classifica o dano, calcula o grau de severidade, agrupa registros duplicados na mesma coordenada e valida se o ponto pertence à malha oficial do município.
+              </p>
+            </div>
+            <p class="mt-6 pt-3 border-t border-line font-mono text-xs text-brand-600">
+              Deduplicação espacial automática
+            </p>
+          </article>
+
+          <article class="card p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-mono text-2xl font-extrabold text-brand-600">03</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-white/5 text-ink-soft border border-line">PREFEITURA</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white">Ordem de Serviço &amp; Transparência</h3>
+              <p class="text-sm text-ink-soft mt-2 leading-relaxed">
+                A secretaria de obras recebe um mapa de calor priorizado por risco viário e impacto na mobilidade reduzida, atualizando cada etapa até a foto final do reparo concluído.
+              </p>
+            </div>
+            <p class="mt-6 pt-3 border-t border-line font-mono text-xs text-ink-faint">
+              Rastreabilidade pública do protocolo
+            </p>
+          </article>
+        </div>
+
+        <!-- Pipeline de Validação IA -->
+        <div class="card p-6 sm:p-8 mt-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <div>
+              <p class="tag-telemetria mb-1">Pipeline de Validação</p>
+              <h3 class="text-xl font-extrabold text-white">O que acontece com cada registro após a análise da IA</h3>
+            </div>
+            <span class="font-mono text-xs text-ink-soft">THRESHOLD DE CONFIANÇA</span>
+          </div>
+
+          <div class="my-6">
+            <div class="pipeline-track">
+              <span class="pipeline-marcador" style="left: 25%;" title="25%"></span>
+              <span class="pipeline-marcador" style="left: 60%;" title="60%"></span>
+            </div>
+            <div class="flex justify-between font-mono text-xs text-ink-faint mt-2">
+              <span>0%</span>
+              <span>25%</span>
+              <span>60%</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6 pt-2 text-sm">
+            <div>
+              <span class="inline-block font-mono text-xs font-bold text-red-400 mb-1">● ABAIXO DE 25% — RECUSADA</span>
+              <p class="text-ink-soft">Recusada automaticamente, com orientação de enquadramento para nova foto pelo cidadão.</p>
+            </div>
+            <div>
+              <span class="inline-block font-mono text-xs font-bold text-brand-600 mb-1">● ENTRE 25% E 60% — TRIAGEM</span>
+              <p class="text-ink-soft">Enviada à fila de triagem técnica para validação visual rápida da equipe municipal.</p>
+            </div>
+            <div>
+              <span class="inline-block font-mono text-xs font-bold text-emerald-400 mb-1">● 60% OU MAIS — CONFIRMADA</span>
+              <p class="text-ink-soft">Confirmada na hora e publicada imediatamente no mapa público e na fila de obras.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
+
+    <!-- ======================== ECOSSISTEMA DE ACESSO ======================== -->
+    <section id="acesso" class="py-14 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4">
+        <p class="tag-telemetria mb-2">Ecossistema de Acesso</p>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+          Cada papel, um painel dedicado.
+        </h2>
+
+        <div class="mt-8 grid md:grid-cols-3 gap-6">
+          <!-- Cidadão -->
+          <div class="card card-destaque p-6 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-xs text-brand-600">01 / MOBILIDADE &amp; CIDADANIA</span>
+              <h3 class="text-xl font-extrabold text-white mt-1">Cidadão</h3>
+              <p class="text-sm text-ink-soft mt-3 leading-relaxed">
+                Reporte buracos, calçadas obstruídas ou falta de rampa de acessibilidade. Acompanhe o status do reparo e valide ocorrências próximas.
+              </p>
+            </div>
+            <div class="mt-6 flex flex-wrap gap-2">
+              <button type="button" data-entrar="cadastro" class="btn btn-primary w-full">Criar conta cidadã →</button>
+              <button type="button" data-entrar="login" class="btn btn-outline w-full">Já tenho conta (Entrar)</button>
+            </div>
+          </div>
+
+          <!-- Gestão Municipal -->
+          <div class="card p-6 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-xs text-ink-faint">02 / SECRETARIA DE OBRAS</span>
+              <h3 class="text-xl font-extrabold text-white mt-1">Gestão municipal</h3>
+              <p class="text-sm text-ink-soft mt-3 leading-relaxed">
+                Acesse os dados coletados pela frota de caminhões, gerencie a fila priorizada por severidade, faça a triagem da IA e emita ordens de serviço.
+              </p>
+            </div>
+            <div class="mt-6">
+              <button type="button" data-entrar="login" class="btn btn-outline w-full">Entrar como gestor →</button>
+            </div>
+          </div>
+
+          <!-- Administração -->
+          <div class="card p-6 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-xs text-ink-faint">03 / INFRAESTRUTURA &amp; DADOS</span>
+              <h3 class="text-xl font-extrabold text-white mt-1">Administração</h3>
+              <p class="text-sm text-ink-soft mt-3 leading-relaxed">
+                Configure polígonos municipais com a malha oficial do IBGE, pareie dispositivos Raspberry Pi da frota e gerencie permissões de acesso.
+              </p>
+            </div>
+            <div class="mt-6">
+              <a href="rascunho_css/index.html" class="btn btn-outline w-full">Painel administrativo →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <div id="rodape"></div>
 
-  <!-- ===== Detalhe da ocorrência (somente leitura). Ações de gestão/cidadão ficam nas páginas deles ===== -->
+  <!-- Modal de detalhes da ocorrência (usado pelo mapa-publico.js) -->
   <div id="modal-ocorrencia" class="modal-fundo hidden" role="dialog" aria-modal="true" aria-labelledby="occ-titulo">
     <div class="modal-caixa max-w-2xl p-5 sm:p-6">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <div id="occ-badges" class="flex flex-wrap gap-1.5 mb-2"></div>
-          <h3 id="occ-titulo" class="text-lg font-extrabold tracking-tight"></h3>
+          <h2 id="occ-titulo" class="text-lg font-extrabold tracking-tight"></h2>
           <p id="occ-sub" class="text-xs text-ink-soft mt-0.5"></p>
         </div>
         <button type="button" id="occ-fechar" class="btn btn-ghost btn-sm -mr-2" aria-label="Fechar">✕</button>
@@ -193,7 +383,6 @@
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/mapa-publico.js"></script>
   <script>
-    // Botões de entrada na página inicial
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('[data-entrar]').forEach((b) =>
         b.addEventListener('click', async () => {
@@ -201,7 +390,6 @@
           if (u) location.href = painelDoPapel(u.papel);
           else abrirModalAuth(b.dataset.entrar);
         }));
-      document.getElementById('cta-reportar').addEventListener('click', () => reportarEm(null, null));
     });
   </script>
 </body>

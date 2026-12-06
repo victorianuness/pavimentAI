@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Painel municipal para acompanhar e gerir ocorrências urbanas." />
+  <title>Gestão municipal — PavimentAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../assets/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="../assets/css/tema.css" />
+</head>
+<body data-pagina="gestao" class="min-h-screen flex flex-col bg-surface">
+
+  <!-- Barra de Telemetria Superior -->
+  <div class="barra-telemetria-topo">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="ponto-vivo" aria-hidden="true"></span>
+        <span>MÓDULO DE GESTÃO VIÁRIA · REST API (GET / POST / PUT / DELETE)</span>
+      </div>
+      <span id="ola" class="font-mono text-brand-600 font-bold"></span>
+    </div>
+  </div>
+
+  <div id="cabecalho"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- Cabeçalho da Gestão -->
+    <header class="card p-5 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-[#f5b800]">
+      <div>
+        <span class="tag-telemetria">Painel Municipal</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-0.5">Gestão de ocorrências</h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="atualizar" class="btn btn-outline btn-sm" title="Executar GET para sincronizar lista">
+          ↻ Sincronizar (GET)
+        </button>
+      </div>
+    </header>
+
+    <!-- Resumo de Métricas (Renderizado por gestao.js) -->
+    <section id="resumo" class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Resumo das ocorrências"></section>
+
+    <!-- REGISTRAR OCORRÊNCIA PELA GESTÃO (POST gerido pelo gestao.js) -->
+    <details class="card card-destaque" open>
+      <summary class="p-5 font-bold cursor-pointer flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-mono text-[11px] font-bold">POST</span>
+          <span class="text-white">Registrar ocorrência pela gestão</span>
+        </div>
+        <span class="text-xs text-ink-soft">Clique para recolher/expandir</span>
+      </summary>
+      <form id="form-criar" class="px-5 pb-5 pt-2 grid sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+        
+        <!-- Seletor Visual de Natureza (Buraco vs Acessibilidade) -->
+        <div class="sm:col-span-2 lg:col-span-12">
+          <label class="label">Natureza do Problema</label>
+          <div class="grid sm:grid-cols-2 gap-3" id="grupo-natureza">
+            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-[#f5b800]/60 bg-surface cursor-pointer hover:border-[#f5b800] transition">
+              <input type="radio" name="natureza_visual" value="buraco" checked class="accent-[#f5b800] w-4 h-4" />
+              <div>
+                <span class="block font-bold text-sm text-white">🕳️ Buraco na via</span>
+                <span class="block text-[11px] text-ink-soft">Asfalto danificado, cratera, afundamento ou tampa de bueiro</span>
+              </div>
+            </label>
+            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-line bg-surface cursor-pointer hover:border-sky-400 transition">
+              <input type="radio" name="natureza_visual" value="acessibilidade" class="accent-sky-400 w-4 h-4" />
+              <div>
+                <span class="block font-bold text-sm text-white">♿ Acessibilidade</span>
+                <span class="block text-[11px] text-ink-soft">Falta de rampa, piso tátil danificado ou calçada obstruída</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2">
+          <label class="label" for="nova-tipo">Tipo (API)</label>
+          <select id="nova-tipo" class="select" required></select>
+        </div>
+
+        <div id="nova-categoria-wrap" class="hidden lg:col-span-2">
+          <label class="label" for="nova-categoria">Categoria</label>
+          <select id="nova-categoria" class="select"></select>
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-4">
+          <label class="label" for="nova-descricao">Descrição detalhada</label>
+          <input id="nova-descricao" class="input" maxlength="1000" placeholder="Ex.: Cratera na faixa direita próximo ao nº 420" />
+        </div>
+
+        <div class="lg:col-span-2">
+          <label class="label" for="nova-latitude">
+            <svg class="inline-block w-3.5 h-3.5 text-[#f5b800] mr-1" viewBox="0 0 24 24" fill="#f5b800" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg> Latitude
+          </label>
+          <input id="nova-latitude" class="input font-mono" type="number" step="any" min="-90" max="90" placeholder="-23.5432" required />
+        </div>
+
+        <div class="lg:col-span-2">
+          <label class="label" for="nova-longitude">
+            <svg class="inline-block w-3.5 h-3.5 text-[#f5b800] mr-1" viewBox="0 0 24 24" fill="#f5b800" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg> Longitude
+          </label>
+          <input id="nova-longitude" class="input font-mono" type="number" step="any" min="-180" max="180" placeholder="-46.3108" required />
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-12 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line">
+          <p class="text-xs text-ink-soft">O ponto geográfico deve pertencer ao polígono oficial do município.</p>
+          <button class="btn btn-primary" type="submit">+ Registrar ocorrência (POST)</button>
+        </div>
+      </form>
+    </details>
+
+    <div class="faixa-viaria" aria-hidden="true"></div>
+
+    <!-- FILA DE OCORRÊNCIAS (GET / PUT / DELETE geridos pelo gestao.js) -->
+    <section class="card overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-line flex flex-wrap items-end justify-between gap-3 bg-black/20">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/40 font-mono text-[11px] font-bold">GET</span>
+            <h2 class="font-extrabold text-lg text-white">Fila de ocorrências</h2>
+          </div>
+          <p id="total-ocorrencias" class="text-xs text-ink-soft mt-1" aria-live="polite"></p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 items-end">
+          <div>
+            <label class="label" for="filtro-status">Status</label>
+            <select id="filtro-status" class="select">
+              <option value="aberta">Abertas</option>
+              <option value="todas">Todas</option>
+              <option value="resolvida">Resolvidas</option>
+              <option value="descartada">Canceladas</option>
+              <option value="duplicada">Duplicadas</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="filtro-ordem">Ordenar</label>
+            <select id="filtro-ordem" class="select">
+              <option value="prioridade">Prioridade</option>
+              <option value="recentes">Mais recentes</option>
+              <option value="antigas">Mais antigas</option>
+            </select>
+          </div>
+          <button id="aplicar-filtros" class="btn btn-primary">Filtrar</button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-[minmax(0,1.45fr)_minmax(21rem,0.85fr)]">
+        <!-- Lista de Ocorrências (Preenchida dinamicamente por gestao.js) -->
+        <div id="lista-ocorrencias" class="max-h-[70vh] overflow-y-auto divide-y divide-line" aria-label="Ocorrências"></div>
+        
+        <!-- Painel Lateral de Inspeção, Edição (PUT) e Cancelamento (DELETE) -->
+        <aside id="painel-detalhe" class="lg:border-l border-line p-5 min-h-64 bg-[#111417]" aria-live="polite">
+          <div class="h-full min-h-48 flex flex-col justify-center items-center text-center text-sm text-ink-soft space-y-2">
+            <span class="tag-telemetria">Inspetor de Registro</span>
+            <p class="max-w-xs">Selecione uma ocorrência na lista ao lado para ver detalhes, atualizar a descrição (<strong class="text-amber-400 font-mono">PUT</strong>) ou cancelar (<strong class="text-red-400 font-mono">DELETE</strong>).</p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Paginação -->
+      <div class="px-4 py-3 border-t border-line flex items-center justify-between gap-3 text-sm bg-black/20">
+        <span id="paginacao-info" class="text-ink-soft font-mono text-xs"></span>
+        <div class="flex gap-2">
+          <button id="pagina-anterior" class="btn btn-outline btn-sm">← Anterior</button>
+          <button id="pagina-proxima" class="btn btn-outline btn-sm">Próxima →</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="rodape"></div>
+
+  <!-- Scripts padrão e ligação intacta com gestao.js -->
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/layout.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="gestao.js"></script>
+</body>
+</html>
