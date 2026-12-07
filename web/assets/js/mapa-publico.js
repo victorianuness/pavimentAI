@@ -45,7 +45,13 @@ function inicializarMapa() {
 
 // Leva a pessoa ao formulário do cidadão (ou pede login antes)
 async function reportarEm(lat, lon) {
-  const u = await usuarioAtual();
+  let u;
+  try {
+    u = await usuarioAtual();
+  } catch (e) {
+    toast(`Não foi possível validar a sessão: ${e.message}`, 'erro');
+    return;
+  }
   if (!u) {
     toast('Entre ou crie uma conta para reportar.', 'info');
     return abrirModalAuth('login');
@@ -69,8 +75,6 @@ async function carregarAreasETipos() {
     const selTipo = document.getElementById('filtro-tipo');
     selTipo.innerHTML = '<option value="">Todos</option>' + catalogoTipos
       .map((t) => `<option value="${escaparHTML(t.codigo)}">${escaparHTML(t.nome)}</option>`).join('');
-
-    document.getElementById('stat-municipios').textContent = areasAtendidas.length;
 
     camadaAreas.clearLayers();
     const grupo = L.featureGroup();
@@ -156,7 +160,6 @@ async function atualizarMapa() {
       });
       const n = geo.features?.length || 0;
       estado.textContent = `${n} ocorrência${n === 1 ? '' : 's'}`;
-      document.getElementById('stat-ocorrencias').textContent = n;
     }
   } catch (e) {
     if (e.name === 'AbortError' || requisicao !== _reqMapa) return;
@@ -169,11 +172,9 @@ async function atualizarMapa() {
 function desenharClusters(geo) {
   camadaClusters.clearLayers();
   camadaMarcadores.clearLayers();
-  let total = 0;
   (geo.features || []).forEach((f) => {
     const [lon, lat] = f.geometry.coordinates;
     const p = f.properties;
-    total += p.total_ocorrencias;
     const corTipo = p.por_tipo.some((t) => t.tipo === 'buraco') ? '#d97706' : '#2563eb';
     const corNivel = { alta: '#dc2626', moderada: '#f59e0b', normal: '#1f8556' }[p.nivel_concentracao] || '#5b6b62';
     const icone = L.divIcon({
@@ -192,7 +193,6 @@ function desenharClusters(geo) {
       <p class="text-ink-soft">Agrupamento de relatos; não representa risco real.</p></div>`;
     L.marker([lat, lon], { icon: icone }).bindPopup(popup).addTo(camadaClusters);
   });
-  document.getElementById('stat-ocorrencias').textContent = total;
 }
 
 // ------------------------------------------------------------------ detalhe (somente leitura)

@@ -11,7 +11,7 @@
 function itensDoMenu(u) {
   const emRascunho = location.pathname.includes('/rascunho_css/');
   const inicio = emRascunho ? RAIZ + 'rascunho_css/index%20copy.html' : RAIZ + 'index.html';
-  const mapa = emRascunho ? RAIZ + 'rascunho_css/mapa.html' : RAIZ + 'index.html#mapa';
+  const mapa = emRascunho ? RAIZ + 'rascunho_css/mapa.html' : RAIZ + 'index.html#mapa-ao-vivo';
   const itens = [
     { id: 'inicio', texto: 'Início', href: inicio },
     { id: 'mapa', texto: 'Mapa', href: mapa },
@@ -49,7 +49,7 @@ function renderCabecalho(u) {
     <header class="sticky top-0 z-40 bg-white/85 backdrop-blur border-b border-line">
       <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <a href="${inicio}" class="flex items-center gap-2.5 shrink-0" aria-label="PavimentAI — início">
-          <span class="w-9 h-9 rounded-xl bg-brand-600 text-white grid place-items-center">${icone('logo', 'w-5 h-5')}</span>
+          <img src="${RAIZ}img/logo.png" alt="" class="w-9 h-9 rounded-xl object-contain" />
           <span class="font-extrabold text-lg tracking-tight">Paviment<span class="text-brand-600">AI</span></span>
         </a>
         <nav class="hidden md:flex items-center gap-1" aria-label="Principal">${links}</nav>

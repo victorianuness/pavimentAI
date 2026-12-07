@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PavimentAI — Zeladoria urbana inteligente e acessibilidade</title>
+  <title>PavimentAI</title>
   <meta name="description" content="Sensores embarcados em frotas urbanas e relatos de cidadãos mapeiam buracos e barreiras de acessibilidade com validação por inteligência artificial." />
 
+  <link rel="icon" type="image/png" href="img/logo.png" />
   <link rel="stylesheet" href="assets/css/tema.css" />
-  <base href="../" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -138,7 +138,7 @@
           </div>
           <div class="flex items-center gap-3">
             <span id="mapa-estado" role="status" class="text-xs font-mono text-ink-soft"></span>
-            <a href="rascunho_css/mapa.html" class="btn btn-outline btn-sm">Tela cheia ↗</a>
+            <a href="mapa.html" class="btn btn-outline btn-sm">Tela cheia ↗</a>
           </div>
         </div>
 
@@ -349,7 +349,7 @@
               </p>
             </div>
             <div class="mt-6">
-              <a href="rascunho_css/index.html" class="btn btn-outline w-full">Painel administrativo →</a>
+              <a href="admin/admin.html" class="btn btn-outline w-full">Painel administrativo →</a>
             </div>
           </div>
         </div>
@@ -386,9 +386,14 @@
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('[data-entrar]').forEach((b) =>
         b.addEventListener('click', async () => {
-          const u = await usuarioAtual();
-          if (u) location.href = painelDoPapel(u.papel);
-          else abrirModalAuth(b.dataset.entrar);
+          try {
+            const u = await usuarioAtual();
+            if (u) location.href = painelDoPapel(u.papel);
+            else abrirModalAuth(b.dataset.entrar);
+          } catch (e) {
+            toast(`Não foi possível validar a sessão: ${e.message}`, 'erro');
+            abrirModalAuth(b.dataset.entrar);
+          }
         }));
     });
   </script>
