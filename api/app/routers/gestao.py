@@ -112,6 +112,71 @@ def resumo(
         "triagem_pendente": triagem_pendente,
     }
 
+@router.get("/estatisticas")
+def estatisticas(
+    dias: Annotated[int, Query(ge=1, le=365, description="Período analisado")] = 30,
+    id_area: Annotated[int | None, Query(ge=1, description="Só para admin")] = None,
+    u=Depends(Gestao),
+    conn=Depends(get_conn),
+):
+    """Registradas, resolvidas, tempo médio de solução e evolução diária no período."""
+    area = _escopo(u, id_area)
+    params = {"a": area, "dias": dias}
+    # 00h do primeiro dia do período, no horário de São Paulo
+    inicio = (
+        "((date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') "
+        "- make_interval(days => %(dias)s - 1)) AT TIME ZONE 'America/Sao_Paulo')"
+    )
+    # Duplicadas e recusadas na triagem não contam
+    cte = """
+        WITH validas AS (
+            SELECT o.tipo, o.criado_em, o.status,
+                   (SELECT max(h.alterado_em) FROM historico_status h
+                     WHERE h.id_ocorrencia = o.id_ocorrencia AND h.status_novo = 'resolvida')
+                       AS resolvida_em
+            FROM ocorrencias o
+            WHERE (%(a)s::int IS NULL OR o.id_area = %(a)s::int)
+              AND o.status <> 'duplicada' AND o.triagem_decisao IS DISTINCT FROM 'recusada'
+        )
+    """
+
+    totais = conn.execute(
+        cte + f"""
+        SELECT count(*) FILTER (WHERE criado_em >= {inicio}) AS registradas,
+               count(*) FILTER (WHERE status = 'resolvida' AND resolvida_em >= {inicio}) AS resolvidas,
+               round((avg(EXTRACT(EPOCH FROM resolvida_em - criado_em))
+                      FILTER (WHERE status = 'resolvida' AND resolvida_em >= {inicio})
+                      / 3600)::numeric, 1)::float8 AS tempo_medio_solucao_horas,
+               count(*) FILTER (WHERE status = 'aberta') AS abertas_agora
+        FROM validas
+        """,
+        params,
+    ).fetchone()
+
+    por_tipo = conn.execute(
+        cte + f"SELECT tipo, count(*) AS n FROM validas WHERE criado_em >= {inicio} "
+        "GROUP BY tipo ORDER BY n DESC, tipo",
+        params,
+    ).fetchall()
+
+    por_dia = conn.execute(
+        cte + f"""
+        SELECT d::date AS dia,
+               (SELECT count(*) FROM validas
+                 WHERE (criado_em AT TIME ZONE 'America/Sao_Paulo')::date = d::date) AS registradas,
+               (SELECT count(*) FROM validas
+                 WHERE status = 'resolvida'
+                   AND (resolvida_em AT TIME ZONE 'America/Sao_Paulo')::date = d::date) AS resolvidas
+        FROM generate_series(
+                 {inicio} AT TIME ZONE 'America/Sao_Paulo',
+                 date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo'),
+                 interval '1 day') AS d
+        ORDER BY d
+        """,
+        params,
+    ).fetchall()
+
+    return {"id_area": area, "dias": dias, **totais, "por_tipo": por_tipo, "por_dia": por_dia}
 
 @router.get("/ocorrencias")
 def listar(
