@@ -79,6 +79,10 @@ def enviar_foto(
             description="Longitude do aparelho no momento da foto (obrigatória para foto da câmera)",
         ),
     ] = None,
+        momento: Annotated[
+        Literal["registro", "depois"],
+        Form(description="'depois' = foto do serviço feito (só gestão, ocorrência resolvida)"),
+    ] = "registro",
     u=Depends(usuario_atual),
     conn=Depends(get_conn),
 ):
@@ -101,6 +105,13 @@ def enviar_foto(
     if eh_gestao:
         exigir_gestao_da_area(u, o["id_area"])
 
+        depois = momento == "depois"
+    if depois:
+        if not eh_gestao:
+            raise HTTPException(403, "Só a gestão registra a foto de depois do atendimento.")
+        if o["status"] != "resolvida":
+            raise HTTPException(409, "Marque a ocorrência como resolvida antes de enviar a foto de depois.")
+    
     if not eh_gestao:
         if o["id_usuario_criador"] != u["id_usuario"] or o["status"] != "aberta":
             raise HTTPException(403, "Você só pode enviar fotos nas suas próprias ocorrências abertas")
@@ -126,9 +137,13 @@ def enviar_foto(
                 )
 
     qtd = conn.execute(
-        "SELECT count(*) AS n FROM ocorrencia_midias WHERE id_ocorrencia = %s",
-        (id_ocorrencia,),
+        "SELECT count(*) AS n FROM ocorrencia_midias "
+        "WHERE id_ocorrencia = %s AND (finalidade = 'depois') = %s",
+        (id_ocorrencia, depois),
     ).fetchone()["n"]
+
+    if qtd >= MAX_FOTOS_POR_OCORRENCIA:
+        raise HTTPException(409, f"Limite de {MAX_FOTOS_POR_OCORRENCIA} fotos por ocorrência")
 
     if qtd >= MAX_FOTOS_POR_OCORRENCIA:
         raise HTTPException(409, f"Limite de {MAX_FOTOS_POR_OCORRENCIA} fotos por ocorrência")
@@ -246,7 +261,7 @@ def enviar_foto(
     relativo = f"ocorrencias/{id_ocorrencia}/{uuid.uuid4().hex}.jpg"
     destino = settings.uploads_dir / relativo
     origem = "foto_gestao" if eh_gestao else "foto_cidadao"
-    finalidade = "revisao" if eh_gestao else "evidencia"
+    finalidade = "depois" if depois else "revisao" if eh_gestao else "evidencia"
     nome = os.path.basename((arquivo.filename or "foto").replace("\\", "/"))[:255]
     lat_exif, lon_exif = img.gps if img.gps is not None else (None, None)
 
