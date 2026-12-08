@@ -537,6 +537,6 @@ def test_delete_cancela_sem_apagar_ocorrencia_ou_historico(mundo, admin_conn):
         "ORDER BY id_historico DESC LIMIT 1",
         (id_oc,),
     ).fetchone()
-    assert preservada["status"] == "descartada"
-    assert historico["status_novo"] == "descartada"
-    assert historico["justificativa"] == "Cancelada pela gestão"
+    assert preservada[0] == "descartada"
+    assert historico[0] == "descartada"
+    assert historico[1] == "Cancelada pela gestão"

@@ -10,7 +10,6 @@ from .config import settings
 from .db import get_conn, pool, pool_admin
 from .erros import registrar_handlers
 from .notificacoes import laco_de_verificacao
-from .routers import admin, alertas, areas, auth, cep, fotos, gestao, ocorrencias, sinalizacoes
 from .routers import admin, alertas, areas, auth, avisos, cep, fotos, gestao, ocorrencias, sinalizacoes
 from .servico_yolo import carregar_modelo
 

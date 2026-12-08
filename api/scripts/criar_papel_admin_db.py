@@ -90,7 +90,7 @@ def main() -> int:
                     "GRANT UPDATE (nome, ativa, exige_residencia) ON public.areas_atendimento TO {}"
                 ).format(papel),
                 sql.SQL(
-                    "GRANT UPDATE (papel, id_area_gestao, id_area_residencia) ON public.usuarios TO {}"
+                    "GRANT UPDATE (papel, id_area_gestao, id_area_residencia, nome, telefone, status_conta) ON public.usuarios TO {}"
                 ).format(papel),
                 sql.SQL("GRANT UPDATE (id_area) ON public.ocorrencias TO {}").format(papel),
                 sql.SQL("GRANT INSERT ON public.auditoria TO {}").format(papel),
@@ -106,6 +106,16 @@ def main() -> int:
                     sql.SQL(
                         "GRANT UPDATE (nome, ativo, ordem, categorias) ON public.tipos_ocorrencia TO {}"
                     ).format(papel),
+                ])
+
+            # Se a tabela sessoes (v11) já existir, o admin revoga as sessões ao desativar uma conta
+            tem_sessoes = conn.execute(
+                "SELECT to_regclass('public.sessoes') IS NOT NULL"
+            ).fetchone()[0]
+            if tem_sessoes:
+                comandos.extend([
+                    sql.SQL("GRANT SELECT (id_usuario, revogada_em) ON public.sessoes TO {}").format(papel),
+                    sql.SQL("GRANT UPDATE (revogada_em) ON public.sessoes TO {}").format(papel),
                 ])
 
             sequencias = (

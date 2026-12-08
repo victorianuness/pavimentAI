@@ -500,7 +500,7 @@ def test_admin_atualiza_e_desativa_cidadao_sem_apagar_relato(mundo, admin_conn):
         RETURNING id_usuario
         """,
         (f"cidadao-{uuid4().hex[:8]}@teste.com", telefone, gerar_hash_senha(SENHA)),
-    ).fetchone()["id_usuario"]
+    ).fetchone()[0]
 
     alteracao = mundo["client"].put(
         f"/admin/usuarios/{id_usuario}",

@@ -275,7 +275,7 @@ def mudar_status(
 ):
     """Resolver, descartar, marcar como duplicada ou reabrir. Também confirma a gravidade."""
     o = conn.execute(
-        "SELECT id_ocorrencia, tipo, status, id_area, triagem_decisao "
+        "SELECT id_ocorrencia, tipo, status, id_area, triagem_decisao, id_usuario_criador "
         "FROM ocorrencias WHERE id_ocorrencia = %s FOR UPDATE",
         (id_ocorrencia,),
     ).fetchone()
@@ -358,6 +358,17 @@ def mudar_status(
                 dados.status,
                 dados.justificativa,
             ),
+        )
+        # Avisa quem registrou a ocorrência (item 6)
+        avisos_cidadao.avisar_mudanca_status(
+            conn,
+            id_ocorrencia=id_ocorrencia,
+            tipo=o["tipo"],
+            id_destinatario=o["id_usuario_criador"],
+            id_autor=u["id_usuario"],
+            status_anterior=atual,
+            status_novo=dados.status,
+            justificativa=dados.justificativa,
         )
 
     auditoria.registrar(
@@ -516,7 +527,7 @@ def decidir_triagem(
     """Aprova (a ocorrência vai para o mapa) ou recusa (fica descartada, com o motivo no histórico)."""
     o = conn.execute(
         """
-        SELECT id_ocorrencia, status, id_area, situacao_ia, triagem_decisao
+        SELECT id_ocorrencia, tipo, status, id_area, situacao_ia, triagem_decisao, id_usuario_criador
         FROM ocorrencias WHERE id_ocorrencia = %s FOR UPDATE
         """,
         (id_ocorrencia,),
@@ -566,6 +577,17 @@ def decidir_triagem(
                 novo_status,
                 f"Recusada na triagem: {dados.motivo}",
             ),
+        )
+        # Avisa quem registrou a ocorrência (item 6)
+        avisos_cidadao.avisar_mudanca_status(
+            conn,
+            id_ocorrencia=id_ocorrencia,
+            tipo=o["tipo"],
+            id_destinatario=o["id_usuario_criador"],
+            id_autor=u["id_usuario"],
+            status_anterior=o["status"],
+            status_novo=novo_status,
+            justificativa=dados.motivo,
         )
 
     auditoria.registrar(
