@@ -31,15 +31,21 @@ LATERAL_IA = """
     ) ia ON true
 """
 
+# Pontuação de 0 a 100: gravidade (40) + dias esperando (30) + buracos perto (20) + certeza da IA (10)
+PONTUACAO = """
+    CASE WHEN status <> 'aberta' THEN 0 ELSE
+        CASE gravidade WHEN 'grave' THEN 40 WHEN 'moderado' THEN 25 WHEN 'leve' THEN 10 ELSE 0 END
+        + LEAST(30, FLOOR(EXTRACT(EPOCH FROM now() - criado_em) / 86400))
+        + LEAST(20, 5 * vizinhas)
+        + ROUND(10 * COALESCE(confianca_ia, 0))
+    END::int
+"""
+
 ORDENS = {
-    "prioridade": (
-        "CASE gravidade WHEN 'grave' THEN 3 WHEN 'moderado' THEN 2 WHEN 'leve' THEN 1 ELSE 0 END DESC, "
-        "sinalizacoes_pendentes DESC, criado_em ASC"
-    ),
+    "prioridade": "pontuacao DESC, criado_em ASC, id_ocorrencia",
     "recentes": "criado_em DESC",
     "antigas": "criado_em ASC",
 }
-
 
 def _escopo(u, id_area: int | None) -> int | None:
     """Isolamento: gestor enxerga SEMPRE só a própria cidade. Admin escolhe (ou vê todas)."""
@@ -136,7 +142,11 @@ def listar(
                      WHERE om.id_ocorrencia = o.id_ocorrencia) AS qtd_fotos,
                    (SELECT count(*) FROM sinalizacoes s
                      WHERE s.id_ocorrencia = o.id_ocorrencia AND s.status_analise = 'pendente')
-                       AS sinalizacoes_pendentes
+                       AS sinalizacoes_pendentes,
+                   (SELECT count(*) FROM ocorrencias v
+                     WHERE v.id_ocorrencia <> o.id_ocorrencia AND v.status = 'aberta'
+                       AND v.id_area = o.id_area
+                       AND ST_DWithin(v.localizacao, o.localizacao, 50)) AS vizinhas
             FROM ocorrencias o
             LEFT JOIN usuarios c ON c.id_usuario = o.id_usuario_criador
             {LATERAL_IA}
@@ -144,7 +154,7 @@ def listar(
               AND (%(status)s::text IS NULL OR o.status = %(status)s::text)
               AND (%(tipo)s::text IS NULL OR o.tipo = %(tipo)s::text)
         )
-        SELECT *, count(*) OVER () AS total FROM base
+        SELECT *, {PONTUACAO} AS pontuacao, count(*) OVER () AS total FROM base
         WHERE (%(gravidade)s::text IS NULL OR gravidade = %(gravidade)s::text)
         ORDER BY {ORDENS[ordenar]}
         LIMIT %(limite)s OFFSET %(desloc)s
