@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PavimentAI</title>
+  <meta name="description" content="Sensores embarcados em frotas urbanas e relatos de cidadãos mapeiam buracos e barreiras de acessibilidade com validação por inteligência artificial." />
+
+  <link rel="icon" type="image/png" href="img/logo.png" />
+  <link rel="stylesheet" href="assets/css/tema.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+</head>
+<body data-pagina="inicio" class="min-h-screen flex flex-col">
+
+  <!-- Barra de Telemetria Superior -->
+  <div class="barra-telemetria-topo">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="ponto-vivo" aria-hidden="true"></span>
+        <span>REDE DE TELEMETRIA ATIVA · EDGE AI: RASPBERRY PI + YOLOv8</span>
+      </div>
+      <span class="hidden sm:inline text-slate-400">ZELADORIA VIÁRIA &amp; ACESSIBILIDADE URBANA</span>
+    </div>
+  </div>
+
+  <div id="cabecalho"></div>
+
+  <main class="flex-1">
+
+    <section id="painel" class="py-8 sm:py-12 border-b border-line">
+      <div class="max-w-7xl mx-auto px-4 space-y-6">
+        <div id="cidadao-guest" class="card card-destaque p-6 sm:p-8">
+          <p class="tag-telemetria mb-2">Área do cidadão</p>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Uma cidade melhor começa com você.</h1>
+          <p class="text-ink-soft mt-3 max-w-2xl">Registre problemas de pavimentação e acessibilidade, acompanhe cada atualização e veja as ocorrências públicas no mapa.</p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button type="button" class="btn btn-primary" data-portal-auth="login">Entrar na minha conta</button>
+            <button type="button" class="btn btn-outline" data-portal-auth="cadastro">Criar conta cidadã</button>
+          </div>
+        </div>
+
+        <div id="cidadao-app" class="space-y-6" hidden>
+          <header class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="tag-telemetria mb-2">Área do cidadão</p>
+              <h1 id="boas-vindas" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Olá!</h1>
+              <p id="municipio-cidadao" class="text-ink-soft mt-2">Acompanhe e ajude a cuidar da sua cidade.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg" data-abrir-vista="nova">＋ Registrar ocorrência</button>
+          </header>
+
+          <nav class="flex flex-wrap gap-2 border-b border-line pb-4" aria-label="Área do cidadão">
+            <button type="button" class="btn btn-outline btn-sm" data-abrir-vista="inicio" aria-current="page">Início</button>
+            <button type="button" class="btn btn-outline btn-sm" data-abrir-vista="nova">Registrar ocorrência</button>
+            <button type="button" class="btn btn-outline btn-sm" data-abrir-vista="ocorrencias">Minhas ocorrências</button>
+            <button type="button" class="btn btn-outline btn-sm" data-abrir-vista="notificacoes">Notificações <span id="sino-nao-lidas" class="font-mono"></span></button>
+            <button type="button" class="btn btn-outline btn-sm" data-abrir-vista="perfil">Meu perfil</button>
+            <a class="btn btn-outline btn-sm" href="#mapa-ao-vivo">Mapa da cidade</a>
+          </nav>
+
+          <section id="vista-inicio" data-vista="inicio" class="space-y-6" aria-labelledby="resumo-titulo">
+            <h2 id="resumo-titulo" class="sr-only">Resumo das minhas solicitações</h2>
+            <div class="grid sm:grid-cols-3 gap-4">
+              <article class="card p-5"><p class="label">Em andamento</p><p id="resumo-abertas" class="text-3xl font-extrabold text-white mt-1" aria-live="polite">—</p></article>
+              <article class="card p-5"><p class="label">Resolvidas</p><p id="resumo-resolvidas" class="text-3xl font-extrabold text-white mt-1" aria-live="polite">—</p></article>
+              <article class="card p-5"><p class="label">Atualizações não lidas</p><p id="resumo-nao-lidas" class="text-3xl font-extrabold text-white mt-1" aria-live="polite">—</p></article>
+            </div>
+            <div class="grid lg:grid-cols-2 gap-6">
+              <section class="card p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-3">
+                  <h2 class="text-lg font-extrabold text-white">Minhas solicitações recentes</h2>
+                  <button type="button" class="btn btn-ghost btn-sm" data-abrir-vista="ocorrencias">Ver todas →</button>
+                </div>
+                <div id="inicio-ocorrencias" class="mt-4 space-y-3" aria-live="polite"></div>
+              </section>
+              <section class="card p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-3">
+                  <h2 class="text-lg font-extrabold text-white">Últimas atualizações</h2>
+                  <button type="button" class="btn btn-ghost btn-sm" data-abrir-vista="notificacoes">Ver avisos →</button>
+                </div>
+                <div id="inicio-atualizacoes" class="mt-4 space-y-3" aria-live="polite"></div>
+              </section>
+            </div>
+          </section>
+
+          <section id="vista-nova" data-vista="nova" class="card p-5 sm:p-7 space-y-5" aria-labelledby="nova-titulo" hidden>
+            <div>
+              <p class="tag-telemetria mb-1">Novo registro</p>
+              <h2 id="nova-titulo" class="text-2xl font-extrabold text-white">Conte o que aconteceu</h2>
+              <p class="text-sm text-ink-soft mt-1">Informe o problema e confirme o local. Você poderá acompanhar o protocolo depois do envio.</p>
+            </div>
+            <form id="form-nova-ocorrencia" class="space-y-4">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="label" for="novo-tipo">Tipo de problema</label>
+                  <select id="novo-tipo" name="tipo" class="select" required><option value="">Carregando tipos…</option></select>
+                </div>
+                <div id="categoria-wrap" hidden>
+                  <label class="label" for="nova-categoria">Categoria</label>
+                  <select id="nova-categoria" name="categoria" class="select"></select>
+                </div>
+              </div>
+              <div>
+                <label class="label" for="nova-descricao">Descrição</label>
+                <textarea id="nova-descricao" class="textarea" rows="4" maxlength="850" placeholder="Descreva o problema e como ele afeta a circulação." required></textarea>
+              </div>
+              <div>
+                <label class="label" for="novo-endereco">Endereço ou ponto de referência</label>
+                <input id="novo-endereco" class="input" maxlength="140" autocomplete="street-address" placeholder="Ex.: Rua das Flores, em frente ao nº 120" />
+              </div>
+              <div class="grid sm:grid-cols-[auto_1fr] gap-3 items-end">
+                <button id="btn-localizacao" type="button" class="btn btn-outline">◎ Usar minha localização</button>
+                <div>
+                  <p id="localizacao-texto" class="text-sm text-ink-soft" role="status">A localização GPS é necessária para registrar o problema.</p>
+                  <label class="mt-2 flex items-center gap-2 text-sm text-ink-soft">
+                    <input id="confirmar-local" type="checkbox" required disabled />
+                    Confirmo que este é o local correto.
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label class="label" for="novas-fotos">Fotografias (até 5)</label>
+                <input id="novas-fotos" class="input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" multiple />
+                <p class="text-xs text-ink-soft mt-1">Envie fotos nítidas tiradas no local. Cada imagem pode ter até 8 MB.</p>
+                <div id="previa-fotos" class="mt-3 flex flex-wrap gap-2" aria-live="polite"></div>
+              </div>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button id="btn-enviar-ocorrencia" type="submit" class="btn btn-primary">Enviar ocorrência</button>
+                <button type="button" class="btn btn-ghost" data-abrir-vista="inicio">Cancelar</button>
+              </div>
+              <p id="estado-envio" class="text-sm text-ink-soft" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section id="vista-ocorrencias" data-vista="ocorrencias" class="card p-5 sm:p-7" aria-labelledby="minhas-titulo" hidden>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div><p class="tag-telemetria mb-1">Acompanhamento</p><h2 id="minhas-titulo" class="text-2xl font-extrabold text-white">Minhas ocorrências</h2></div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-atualizar-ocorrencias">↻ Atualizar</button>
+            </div>
+            <div id="lista-ocorrencias" class="mt-5 space-y-3" aria-live="polite"></div>
+          </section>
+
+          <section id="vista-notificacoes" data-vista="notificacoes" class="card p-5 sm:p-7" aria-labelledby="notificacoes-titulo" hidden>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div><p class="tag-telemetria mb-1">Avisos da prefeitura</p><h2 id="notificacoes-titulo" class="text-2xl font-extrabold text-white">Notificações</h2></div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-marcar-todas">Marcar todas como lidas</button>
+            </div>
+            <div id="lista-notificacoes" class="mt-5 space-y-3" aria-live="polite"></div>
+          </section>
+
+          <section id="vista-perfil" data-vista="perfil" class="grid lg:grid-cols-2 gap-6" aria-label="Perfil e segurança" hidden>
+            <form id="form-perfil" class="card p-5 sm:p-7 space-y-4">
+              <div><p class="tag-telemetria mb-1">Seus dados</p><h2 class="text-xl font-extrabold text-white">Perfil</h2></div>
+              <div><label class="label" for="perfil-nome">Nome</label><input id="perfil-nome" class="input" minlength="2" maxlength="120" autocomplete="name" required /></div>
+              <div><label class="label" for="perfil-email">E-mail</label><input id="perfil-email" class="input" type="email" readonly /></div>
+              <div><label class="label" for="perfil-telefone">Telefone</label><input id="perfil-telefone" class="input" type="tel" autocomplete="tel" /></div>
+              <p id="perfil-municipio" class="text-sm text-ink-soft"></p>
+              <button type="submit" class="btn btn-primary">Salvar perfil</button>
+            </form>
+            <form id="form-residencia" class="card p-5 sm:p-7 space-y-4">
+              <div><p class="tag-telemetria mb-1">Município e endereço</p><h2 class="text-xl font-extrabold text-white">Minha residência</h2></div>
+              <p id="perfil-municipio-residencia" class="text-sm text-ink-soft">Município ainda não informado.</p>
+              <div><label class="label" for="perfil-cep">CEP da residência</label><input id="perfil-cep" class="input" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required /><p class="text-xs text-ink-soft mt-1">Informe o CEP para associar seu perfil ao município atendido.</p></div>
+              <button type="submit" class="btn btn-primary">Atualizar município</button>
+            </form>
+            <form id="form-senha" class="card p-5 sm:p-7 space-y-4">
+              <div><p class="tag-telemetria mb-1">Segurança</p><h2 class="text-xl font-extrabold text-white">Alterar senha</h2></div>
+              <div><label class="label" for="senha-atual">Senha atual</label><input id="senha-atual" class="input" type="password" autocomplete="current-password" required /></div>
+              <div><label class="label" for="senha-nova">Nova senha</label><input id="senha-nova" class="input" type="password" minlength="8" maxlength="128" autocomplete="new-password" required /></div>
+              <button type="submit" class="btn btn-primary">Atualizar senha</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== HERO SECTION ======================== -->
+    <section id="projeto" class="relative py-12 sm:py-20 border-b border-line" hidden>
+      <div class="max-w-7xl mx-auto px-4 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        
+        <!-- Coluna Texto -->
+        <div class="lg:col-span-7 space-y-6">
+          <p class="tag-telemetria">Visão Computacional Embarcada + Zeladoria Cidadã</p>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
+            Cada buraco <span class="destaque-asfalto">no mapa.</span><br />
+            Cada calçada acessível.
+          </h1>
+
+          <p class="text-base sm:text-lg text-ink-soft max-w-2xl leading-relaxed">
+            Sensores embarcados em caminhões da coleta urbana mapeiam o asfalto automaticamente todos os dias — somados aos registros de acessibilidade enviados pelos cidadãos. Tudo validado por IA e priorizado para a prefeitura.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="button" data-entrar="cadastro" class="btn btn-primary btn-lg">
+              Reportar um problema
+            </button>
+            <a href="#mapa-ao-vivo" class="btn btn-outline btn-lg">
+              Explorar mapa ao vivo
+            </a>
+          </div>
+
+          <!-- Métricas rápidas -->
+          <div class="pt-6 border-t border-line grid grid-cols-3 gap-4 max-w-lg">
+            <div>
+              <span class="label">Municípios</span>
+              <p class="text-2xl sm:text-3xl font-extrabold text-white font-mono">IBGE</p>
+              <span class="text-xs text-ink-faint">Malha oficial validada</span>
+            </div>
+            <div>
+              <span class="label">Coleta</span>
+              <p class="text-2xl sm:text-3xl font-extrabold text-white font-mono">24/7</p>
+              <span class="text-xs text-ink-faint">Frota + Cidadãos</span>
+            </div>
+            <div>
+              <span class="label">Precisão YOLO</span>
+              <p class="text-2xl sm:text-3xl font-extrabold text-brand-600 font-mono">84,9%</p>
+              <span class="text-xs text-ink-faint">Classificação em borda</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Visor Simulado da Câmera -->
+        <div class="lg:col-span-5">
+          <div class="visor-camera">
+            <!-- Header do HUD -->
+            <div class="px-4 py-2.5 bg-black/60 border-b border-line flex items-center justify-between text-[11px] font-mono text-slate-300">
+              <span class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                CAM_FROTA_04 · RASPBERRY_PI
+              </span>
+              <span class="text-brand-600 font-bold">INFERÊNCIA: 28ms</span>
+            </div>
+
+            <!-- Cena da rua com detecção -->
+            <div class="pista-simulada">
+              <div class="faixa-central-animada"></div>
+              <div class="buraco-simulado"></div>
+              <div class="bbox-ia">
+                <span class="bbox-ia-label">BURACO_VIARIO · 0.91</span>
+              </div>
+            </div>
+
+            <!-- Rodapé do HUD -->
+            <div class="px-4 py-3 bg-black/80 border-t border-line grid grid-cols-3 gap-2 text-xs font-mono">
+              <div>
+                <span class="block text-[10px] text-ink-faint uppercase">Classe</span>
+                <span class="font-bold text-white">Buraco Viário</span>
+              </div>
+              <div>
+                <span class="block text-[10px] text-ink-faint uppercase">Confiança</span>
+                <span class="font-bold text-brand-600">91,0% (AUTO)</span>
+              </div>
+              <div>
+                <span class="block text-[10px] text-ink-faint uppercase">Risco Viário</span>
+                <span class="font-bold text-red-400">PRIORIDADE #1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="faixa-viaria" aria-hidden="true"></div>
+
+    <!-- ======================== MAPA PÚBLICO AO VIVO ======================== -->
+    <section id="mapa-ao-vivo" class="py-14 sm:py-20 border-b border-line">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="tag-telemetria mb-2">Mapa Público em Tempo Real</p>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+              O que a cidade já registrou.
+            </h2>
+            <p class="text-ink-soft mt-1">
+              Ocorrências detectadas pelas câmeras da frota, relatos cidadãos validados ou aprovados pela prefeitura.
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="mapa-estado" role="status" class="text-xs font-mono text-ink-soft"></span>
+            <a href="mapa.html" class="btn btn-outline btn-sm">Tela cheia ↗</a>
+          </div>
+        </div>
+
+        <!-- Filtros compatíveis com mapa-publico.js -->
+        <div class="card p-3.5 mb-4 flex flex-wrap items-end gap-3">
+          <div class="min-w-[11rem] flex-1 sm:flex-none">
+            <label class="label" for="filtro-area">Município</label>
+            <select id="filtro-area" class="select"><option value="">Todos os atendidos</option></select>
+          </div>
+          <div class="min-w-[11rem] flex-1 sm:flex-none">
+            <label class="label" for="filtro-tipo">Ocorrência / Tipo</label>
+            <select id="filtro-tipo" class="select"><option value="">Todos</option></select>
+          </div>
+          <div class="min-w-[11rem] flex-1 sm:flex-none">
+            <label class="label" for="filtro-status">Status</label>
+            <select id="filtro-status" class="select">
+              <option value="aberta" selected>Em andamento</option>
+              <option value="resolvida">Resolvida</option>
+              <option value="descartada">Descartada</option>
+              <option value="duplicada">Duplicada</option>
+            </select>
+          </div>
+          <div class="min-w-[11rem] flex-1 sm:flex-none">
+            <label class="label" for="filtro-visualizacao">Visualização do mapa</label>
+            <select id="filtro-visualizacao" class="select">
+              <option value="normal">Mapa normal</option>
+              <option value="calor">Mapa de calor</option>
+              <option value="pins">Somente pins</option>
+            </select>
+          </div>
+          <div id="box-verificacao" class="hidden min-w-[11rem]">
+            <label class="label" for="filtro-verif">Verificação</label>
+            <select id="filtro-verif" class="select">
+              <option value="verificadas">Só confirmadas</option>
+              <option value="todas">Todas (inclui triagem)</option>
+            </select>
+          </div>
+          <details class="ml-auto relative">
+            <summary class="btn btn-outline btn-sm cursor-pointer list-none">⚙ Agrupamento &amp; Período</summary>
+            <div class="absolute right-0 mt-2 z-30 card card-destaque p-4 grid grid-cols-2 gap-3 w-72">
+              <div>
+                <label class="label" for="filtro-dias">Período</label>
+                <select id="filtro-dias" class="select">
+                  <option value="7">7 dias</option>
+                  <option value="30" selected>30 dias</option>
+                  <option value="90">90 dias</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="filtro-celula">Célula</label>
+                <select id="filtro-celula" class="select">
+                  <option value="100">100 m</option>
+                  <option value="250" selected>250 m</option>
+                  <option value="500">500 m</option>
+                </select>
+              </div>
+              <p class="col-span-2 text-xs text-ink-soft">
+                Afastado, o mapa agrupa relatos em células. Aproxime para ver cada ocorrência.
+              </p>
+            </div>
+          </details>
+        </div>
+
+        <div class="relative">
+          <div id="mapa-principal" class="mapa w-full h-[54vh] min-h-[380px]"></div>
+          <div id="legenda-gravidade" class="absolute left-3 bottom-3 z-[500] card px-3.5 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono">
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-red-500"></i>Grave</span>
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-amber-400"></i>Moderado</span>
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-emerald-400"></i>Leve</span>
+            <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-blue-500"></i>Acessibilidade</span>
+          </div>
+          <div id="legenda-calor" class="absolute left-3 bottom-3 z-[500] card px-3.5 py-2 flex items-center gap-3 text-xs font-mono hidden">
+            <span>Menor concentração</span>
+            <span class="w-24 h-2 rounded-full bg-gradient-to-r from-blue-500 via-yellow-300 to-red-600" aria-hidden="true"></span>
+            <span>Maior</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="faixa-viaria" aria-hidden="true"></div>
+
+    <!-- ======================== ARQUITETURA HÍBRIDA ======================== -->
+    <section class="py-14 sm:py-20 border-b border-line" hidden>
+      <div class="max-w-7xl mx-auto px-4">
+        <p class="tag-telemetria mb-2">Arquitetura Híbrida de Coleta</p>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white max-w-2xl">
+          Dois olhos na rua. Uma fila única de manutenção.
+        </h2>
+        <p class="text-ink-soft mt-2 max-w-2xl">
+          Combinamos varredura automatizada por visão computacional nos caminhões de coleta com o olhar humano para barreiras de acessibilidade nas calçadas.
+        </p>
+
+        <div class="mt-10 grid md:grid-cols-3 gap-6">
+          <article class="card p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-mono text-2xl font-extrabold text-brand-600">01</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-white/5 text-ink-soft border border-line">FROTA + CIDADÃO</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white">Captura Dupla na Rua</h3>
+              <p class="text-sm text-ink-soft mt-2 leading-relaxed">
+                Câmeras com Raspberry Pi nos caminhões de lixo registram falhas no asfalto durante a rota normal. Nas calçadas, cidadãos fotografam rampas bloqueadas, pisos táteis quebrados ou buracos.
+              </p>
+            </div>
+            <p class="mt-6 pt-3 border-t border-line font-mono text-xs text-ink-faint">
+              Metadados EXIF removidos (LGPD)
+            </p>
+          </article>
+
+          <article class="card card-destaque p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-mono text-2xl font-extrabold text-brand-600">02</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-brand-100 text-brand-600 border border-brand-600/30">YOLOv8</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white">Auditoria por Visão Computacional</h3>
+              <p class="text-sm text-ink-soft mt-2 leading-relaxed">
+                O modelo neural classifica o dano, calcula o grau de severidade, agrupa registros duplicados na mesma coordenada e valida se o ponto pertence à malha oficial do município.
+              </p>
+            </div>
+            <p class="mt-6 pt-3 border-t border-line font-mono text-xs text-brand-600">
+              Deduplicação espacial automática
+            </p>
+          </article>
+
+          <article class="card p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-mono text-2xl font-extrabold text-brand-600">03</span>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-white/5 text-ink-soft border border-line">PREFEITURA</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white">Ordem de Serviço &amp; Transparência</h3>
+              <p class="text-sm text-ink-soft mt-2 leading-relaxed">
+                A secretaria de obras recebe um mapa de calor priorizado por risco viário e impacto na mobilidade reduzida, atualizando cada etapa até a foto final do reparo concluído.
+              </p>
+            </div>
+            <p class="mt-6 pt-3 border-t border-line font-mono text-xs text-ink-faint">
+              Rastreabilidade pública do protocolo
+            </p>
+          </article>
+        </div>
+
+        <!-- Pipeline de Validação IA -->
+        <div class="card p-6 sm:p-8 mt-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <div>
+              <p class="tag-telemetria mb-1">Pipeline de Validação</p>
+              <h3 class="text-xl font-extrabold text-white">O que acontece com cada registro após a análise da IA</h3>
+            </div>
+            <span class="font-mono text-xs text-ink-soft">THRESHOLD DE CONFIANÇA</span>
+          </div>
+
+          <div class="my-6">
+            <div class="pipeline-track">
+              <span class="pipeline-marcador" style="left: 25%;" title="25%"></span>
+              <span class="pipeline-marcador" style="left: 60%;" title="60%"></span>
+            </div>
+            <div class="flex justify-between font-mono text-xs text-ink-faint mt-2">
+              <span>0%</span>
+              <span>25%</span>
+              <span>60%</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6 pt-2 text-sm">
+            <div>
+              <span class="inline-block font-mono text-xs font-bold text-red-400 mb-1">● ABAIXO DE 25% — RECUSADA</span>
+              <p class="text-ink-soft">Recusada automaticamente, com orientação de enquadramento para nova foto pelo cidadão.</p>
+            </div>
+            <div>
+              <span class="inline-block font-mono text-xs font-bold text-brand-600 mb-1">● ENTRE 25% E 60% — TRIAGEM</span>
+              <p class="text-ink-soft">Enviada à fila de triagem técnica para validação visual rápida da equipe municipal.</p>
+            </div>
+            <div>
+              <span class="inline-block font-mono text-xs font-bold text-emerald-400 mb-1">● 60% OU MAIS — CONFIRMADA</span>
+              <p class="text-ink-soft">Confirmada na hora e publicada imediatamente no mapa público e na fila de obras.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== ECOSSISTEMA DE ACESSO ======================== -->
+    <section id="acesso" class="py-14 sm:py-20" hidden>
+      <div class="max-w-7xl mx-auto px-4">
+        <p class="tag-telemetria mb-2">Ecossistema de Acesso</p>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+          Cada papel, um painel dedicado.
+        </h2>
+
+        <div class="mt-8 grid md:grid-cols-3 gap-6">
+          <!-- Cidadão -->
+          <div class="card card-destaque p-6 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-xs text-brand-600">01 / MOBILIDADE &amp; CIDADANIA</span>
+              <h3 class="text-xl font-extrabold text-white mt-1">Cidadão</h3>
+              <p class="text-sm text-ink-soft mt-3 leading-relaxed">
+                Reporte buracos, calçadas obstruídas ou falta de rampa de acessibilidade. Acompanhe o status do reparo e valide ocorrências próximas.
+              </p>
+            </div>
+            <div class="mt-6 flex flex-wrap gap-2">
+              <button type="button" data-entrar="cadastro" class="btn btn-primary w-full">Criar conta cidadã →</button>
+              <button type="button" data-entrar="login" class="btn btn-outline w-full">Já tenho conta (Entrar)</button>
+            </div>
+          </div>
+
+          <!-- Gestão Municipal -->
+          <div class="card p-6 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-xs text-ink-faint">02 / SECRETARIA DE OBRAS</span>
+              <h3 class="text-xl font-extrabold text-white mt-1">Gestão municipal</h3>
+              <p class="text-sm text-ink-soft mt-3 leading-relaxed">
+                Acesse os dados coletados pela frota de caminhões, gerencie a fila priorizada por severidade, faça a triagem da IA e emita ordens de serviço.
+              </p>
+            </div>
+            <div class="mt-6">
+              <button type="button" data-entrar="login" class="btn btn-outline w-full">Entrar como gestor →</button>
+            </div>
+          </div>
+
+          <!-- Administração -->
+          <div class="card p-6 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-xs text-ink-faint">03 / INFRAESTRUTURA &amp; DADOS</span>
+              <h3 class="text-xl font-extrabold text-white mt-1">Administração</h3>
+              <p class="text-sm text-ink-soft mt-3 leading-relaxed">
+                Configure polígonos municipais com a malha oficial do IBGE, pareie dispositivos Raspberry Pi da frota e gerencie permissões de acesso.
+              </p>
+            </div>
+            <div class="mt-6">
+              <a href="admin/" class="btn btn-outline w-full">Painel administrativo →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="rodape"></div>
+
+  <!-- Modal de detalhes da ocorrência (usado pelo mapa-publico.js) -->
+  <div id="modal-ocorrencia" class="modal-fundo hidden" role="dialog" aria-modal="true" aria-labelledby="occ-titulo">
+    <div class="modal-caixa max-w-2xl p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div id="occ-badges" class="flex flex-wrap gap-1.5 mb-2"></div>
+          <h2 id="occ-titulo" class="text-lg font-extrabold tracking-tight"></h2>
+          <p id="occ-sub" class="text-xs text-ink-soft mt-0.5"></p>
+        </div>
+        <button type="button" id="occ-fechar" class="btn btn-ghost btn-sm -mr-2" aria-label="Fechar">✕</button>
+      </div>
+      <p id="occ-desc" class="mt-4 text-sm text-ink bg-surface border border-line rounded-xl p-3"></p>
+      <div id="occ-fotos" class="mt-4 grid sm:grid-cols-2 gap-3"></div>
+      <div id="occ-acoes" class="mt-5 pt-4 border-t border-line flex flex-wrap gap-2 justify-end"></div>
+    </div>
+  </div>
+
+  <div id="modal-detalhe-cidadao" class="modal-fundo hidden" role="dialog" aria-modal="true" aria-labelledby="detalhe-cid-titulo">
+    <div class="modal-caixa max-w-2xl p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3">
+        <div><p class="tag-telemetria mb-1">Acompanhamento</p><h2 id="detalhe-cid-titulo" class="text-xl font-extrabold text-white"></h2></div>
+        <button type="button" id="fechar-detalhe-cid" class="btn btn-ghost btn-sm" aria-label="Fechar detalhes">✕</button>
+      </div>
+      <div id="detalhe-cid-conteudo" class="mt-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/core.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/mapa-publico.js"></script>
+  <script src="assets/js/area-cidadao.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-entrar]').forEach((b) =>
+        b.addEventListener('click', async () => {
+          try {
+            const u = await usuarioAtual();
+            if (u) location.href = painelDoPapel(u.papel);
+            else abrirModalAuth(b.dataset.entrar);
+          } catch (e) {
+            toast(`Não foi possível validar a sessão: ${e.message}`, 'erro');
+            abrirModalAuth(b.dataset.entrar);
+          }
+        }));
+    });
+  </script>
+</body>
+</html>
