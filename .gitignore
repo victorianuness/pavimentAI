@@ -10,3 +10,5 @@ __pycache__/
 api/uploads/
 ml/datasets 
 ml/inference/videos_de_teste/
+backups/
+api/uploads_restaurado/
