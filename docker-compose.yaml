@@ -19,7 +19,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # Roda uma vez e termina: cria as tabelas, aplica as migrações (v2...v12) e ajusta os usuários.
+  # Roda uma vez e termina: cria as tabelas, aplica as migrações (v2...v15) e ajusta os usuários.
   # Pode rodar de novo a qualquer momento sem estragar nada.
   migracoes:
     build:

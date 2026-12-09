@@ -1,5 +1,5 @@
 -- =====================================================================
--- PavimentAI - migração v12: alertas automáticos de cluster
+-- PavimentAI - migração v15: alertas automáticos de cluster
 -- Quando surge um cluster de novas ocorrências numa região, a API avisa
 -- a secretaria da cidade por e-mail (WhatsApp fica para uma próxima etapa).
 -- Pode rodar mais de uma vez sem estragar nada.

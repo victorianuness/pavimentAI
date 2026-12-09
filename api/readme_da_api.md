@@ -21,7 +21,7 @@ e um PostgreSQL com PostGIS já rodando:
 pip install -r requirements.txt
 cp .env.example .env            # preencha DB_PASSWORD, DB_ADMIN_PASSWORD e gere um JWT_SECRET novo
 
-# cria o banco do zero: banco.sql + migrações v2..v12 + usuários + cidade de exemplo
+# cria o banco do zero: banco.sql + migrações v2..v15 + usuários + cidade de exemplo
 PGPASSWORD=<senha do postgres> python scripts/inicializar_banco.py
 
 # inicia o servidor
@@ -29,7 +29,7 @@ uvicorn app.main:app --reload
 ```
 
 O `inicializar_banco.py` pode rodar quantas vezes quiser. Para aplicar só um arquivo (por exemplo uma migração nova),
-use `python scripts/aplicar_sql.py sql/migracao_pavimentai_v12.sql`.
+use `python scripts/aplicar_sql.py sql/migracao_pavimentai_v15.sql`.
 
 - **Documentação Interativa (Swagger UI):** `http://127.0.0.1:8000/docs`
 - **Healthcheck (Banco + PostGIS):** `http://127.0.0.1:8000/saude`
@@ -114,7 +114,7 @@ Quando surge uma concentração de ocorrências novas numa região, a API avisa 
 
 **Como ativar**
 
-1. Aplique a migração: `python scripts/aplicar_sql.py sql/migracao_pavimentai_v12.sql` (cria `contatos_alerta` e `alertas_cluster`).
+1. Aplique a migração: `python scripts/aplicar_sql.py sql/migracao_pavimentai_v15.sql` (cria `contatos_alerta` e `alertas_cluster`).
 2. Configure o SMTP no `.env` (`SMTP_HOST`, `SMTP_PORTA`, `SMTP_USUARIO`, `SMTP_SENHA`, `SMTP_REMETENTE`). Sem `SMTP_HOST`, nada sai de verdade: o alerta é gravado como `simulado` e, com `AMBIENTE=dev`, o texto aparece no terminal da API.
 3. O gestor cadastra os e-mails da secretaria em `POST /gestao/alertas/contatos`. Cidade sem contato cadastrado não gera alerta.
 
@@ -140,7 +140,7 @@ Aviso em que **todos** os envios falharam não conta como "já avisado": a próx
 
 Limitações conhecidas: como no mapa, a grade pode separar pontos vizinhos que caem em lados opostos da borda de uma célula; o nível indica concentração de relatos, não risco real.
 
-Testes: `pytest tests/test_alertas_cluster.py tests/test_contrato_dia1.py` (mesmo banco de teste do `conftest.py`, com a migração v12 aplicada).
+Testes: `pytest tests/test_alertas_cluster.py tests/test_contrato_dia1.py` (mesmo banco de teste do `conftest.py`, com a migração v15 aplicada).
 
 ## Scripts Utilitários (`api/scripts/`)
 

@@ -1,6 +1,6 @@
-"""Testes dos alertas automáticos de cluster (migração v12 + notificacoes.py + /gestao/alertas).
+"""Testes dos alertas automáticos de cluster (migração v15 + notificacoes.py + /gestao/alertas).
 
-Precisam do banco de teste com a migração v12 aplicada (veja tests/conftest.py).
+Precisam do banco de teste com a migração v15 aplicada (veja tests/conftest.py).
 As regras que não dependem de banco (decidir_motivo, texto do e-mail) rodam sempre.
 """
 import asyncio

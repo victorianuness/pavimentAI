@@ -2,7 +2,7 @@
 
 O que faz, nesta ordem:
   1. espera o PostgreSQL aceitar conexão;
-  2. aplica sql/banco.sql e todas as migrações (v2, v3 ... v12) em ordem numérica;
+  2. aplica sql/banco.sql e todas as migrações (v2, v3 ... v15) em ordem numérica;
   3. ajusta a senha do usuário pavimentai_app para a do DB_PASSWORD do .env;
   4. se DB_ADMIN_PASSWORD existir, cria/atualiza o usuário pavimentai_admin;
   5. insere a cidade de exemplo (Ribeirão Pires), a não ser que SEMEAR_CIDADE=0.

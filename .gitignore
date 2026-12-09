@@ -12,3 +12,4 @@ ml/datasets
 ml/inference/videos_de_teste/
 backups/
 api/uploads_restaurado/
+.coverage

@@ -31,7 +31,7 @@ Depois:
 docker compose up --build
 ```
 
-Isso sobe o banco (PostgreSQL + PostGIS), cria as tabelas e aplica as migrações v2 a v12
+Isso sobe o banco (PostgreSQL + PostGIS), cria as tabelas e aplica as migrações v2 a v15
 (serviço `migracoes`, roda uma vez e termina) e inicia a API. Quando acabar:
 
 | O quê | Endereço |
@@ -53,6 +53,33 @@ docker compose run --rm migracoes                       # reaplicar as migraçõ
 
 Para rodar sem Docker, veja `api/readme_da_api.md`.
 
+## Backup e restauração
+
+O backup guarda o banco de dados e as fotos. Dentro da pasta `api`, com a venv ativa:
+
+```bash
+python scripts/backup_banco.py
+python scripts/restaurar_banco.py ..\backups\NOME-DA-PASTA --recriar
+```
+
+O backup cria uma pasta em `backups/`. A restauração não mexe no banco real: ela cria
+um banco novo chamado `pavimentai_restaurado` e confere se tudo voltou.
+
+Atenção: a pasta `backups/` tem dados pessoais e não deve ir para o GitHub.
+
+## Testes
+
+Os testes usam um banco separado, `pavimentai_teste`, porque eles apagam dados.
+
+```bash
+$env:DB_NAME="pavimentai_teste"
+$env:PGPASSWORD="senha-do-postgres"
+python scripts/inicializar_banco.py
+
+$env:TEST_ADMIN_DSN="dbname=pavimentai_teste user=postgres password=senha-do-postgres host=localhost"
+python -m pytest --cov=app --cov-report=term-missing
+```
+
 ## Estrutura
 
 ```text
@@ -60,7 +87,7 @@ pavimentAI/
 ├── api/                 # back-end FastAPI + PostgreSQL/PostGIS
 │   ├── app/             # rotas, segurança, serviço do YOLO, alertas
 │   ├── scripts/         # inicializar_banco.py, criação de admin, malha do IBGE, exportação para treino
-│   ├── sql/             # banco.sql, migrações v2..v12 e limite da cidade de exemplo
+│   ├── sql/             # banco.sql, migrações v2..v15 e limite da cidade de exemplo
 │   └── tests/           # testes (pytest)
 ├── ml/                  # modelo de visão computacional
 │   ├── dados_treinamento/   # métricas, curvas e matrizes do treino
