@@ -1,5 +1,5 @@
 # PavimentAI
-
+## Nosso site: https://victorianuness.github.io/pavimentAI/
 Sistema para registrar e acompanhar buracos nas ruas (e problemas de acessibilidade) por município.
 O cidadão manda a foto e a localização, um modelo YOLO11n confere se a foto mostra um buraco, e a
 prefeitura acompanha tudo num painel com mapa, fila de triagem e alertas.
