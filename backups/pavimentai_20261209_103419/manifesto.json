@@ -1,0 +1,16 @@
+{
+  "banco": "pavimentai",
+  "criado_em": "2026-12-09T10:34:19",
+  "tabelas": {
+    "areas_atendimento": 1,
+    "usuarios": 1,
+    "ocorrencias": 2,
+    "midias": 1,
+    "ocorrencia_midias": 1,
+    "historico_status": 3,
+    "sinalizacoes": 0,
+    "deteccoes_ia": 0,
+    "auditoria": 9
+  },
+  "fotos": 1
+}
